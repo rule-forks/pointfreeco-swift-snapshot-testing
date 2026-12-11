@@ -1,70 +1,77 @@
-// swift-tools-version:6.0
+// swift-tools-version: 6.4
 
 import PackageDescription
 
 let package = Package(
-  name: "swift-snapshot-testing",
-  platforms: [
-    .iOS(.v13),
-    .macOS(.v10_15),
-    .tvOS(.v13),
-    .watchOS(.v6),
-  ],
-  products: [
-    .library(
-      name: "SnapshotTesting",
-      targets: ["SnapshotTesting"]
-    ),
-    .library(
-      name: "InlineSnapshotTesting",
-      targets: ["InlineSnapshotTesting"]
-    ),
-    .library(
-      name: "SnapshotTestingCustomDump",
-      targets: ["SnapshotTestingCustomDump"]
-    ),
-  ],
-  dependencies: [
-    .package(url: "https://github.com/pointfreeco/swift-custom-dump", from: "1.3.3"),
-    .package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"605.0.0"),
-  ],
-  targets: [
-    .target(
-      name: "SnapshotTesting"
-    ),
-    .testTarget(
-      name: "SnapshotTestingTests",
-      dependencies: [
-        "SnapshotTesting"
-      ],
-      exclude: [
-        "__Fixtures__",
-        "__Snapshots__",
-      ]
-    ),
-    .target(
-      name: "InlineSnapshotTesting",
-      dependencies: [
-        "SnapshotTesting",
-        "SnapshotTestingCustomDump",
-        .product(name: "SwiftParser", package: "swift-syntax"),
-        .product(name: "SwiftSyntax", package: "swift-syntax"),
-        .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
-      ]
-    ),
-    .testTarget(
-      name: "InlineSnapshotTestingTests",
-      dependencies: [
-        "InlineSnapshotTesting"
-      ]
-    ),
-    .target(
-      name: "SnapshotTestingCustomDump",
-      dependencies: [
-        "SnapshotTesting",
-        .product(name: "CustomDump", package: "swift-custom-dump"),
-      ]
-    ),
-  ],
-  swiftLanguageModes: [.v5]
+    name: "pointfreeco-swift-snapshot-testing",
+    platforms: [
+        .macOS(.v27),
+        .iOS(.v27),
+        .tvOS(.v27),
+        .watchOS(.v27),
+        .visionOS(.v27),
+    ],
+    products: [
+        .library(name: "SnapshotTesting", targets: ["SnapshotTesting"]),
+        .library(name: "InlineSnapshotTesting", targets: ["InlineSnapshotTesting"]),
+        .library(name: "SnapshotTestingCustomDump", targets: ["SnapshotTestingCustomDump"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/rule-forks/pointfreeco-swift-custom-dump", branch: "main"),
+        .package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"605.0.0"),
+    ],
+    targets: [
+        .target(
+            name: "SnapshotTesting"
+        ),
+        .testTarget(
+            name: "SnapshotTestingTests",
+            dependencies: [
+                .target(name: "SnapshotTesting")
+            ],
+            exclude: [
+                "__Fixtures__",
+                "__Snapshots__",
+            ]
+        ),
+        .target(
+            name: "InlineSnapshotTesting",
+            dependencies: [
+                .target(name: "SnapshotTesting"),
+                .target(name: "SnapshotTestingCustomDump"),
+                .product(name: "SwiftParser", package: "swift-syntax"),
+                .product(name: "SwiftSyntax", package: "swift-syntax"),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+            ]
+        ),
+        .testTarget(
+            name: "InlineSnapshotTestingTests",
+            dependencies: [
+                .target(name: "InlineSnapshotTesting")
+            ]
+        ),
+        .target(
+            name: "SnapshotTestingCustomDump",
+            dependencies: [
+                .target(name: "SnapshotTesting"),
+                .product(name: "CustomDump", package: "pointfreeco-swift-custom-dump"),
+            ]
+        ),
+    ],
+    swiftLanguageModes: [.v5]
 )
+
+for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
+    target.swiftSettings =
+        (target.swiftSettings ?? []) + [
+            .strictMemorySafety(),
+            .enableUpcomingFeature("ExistentialAny"),
+            .enableUpcomingFeature("InternalImportsByDefault"),
+            .enableUpcomingFeature("MemberImportVisibility"),
+            .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+            .enableUpcomingFeature("InferIsolatedConformances"),
+            .enableExperimentalFeature("Lifetimes"),
+            .treatAllWarnings(as: .error),
+            .treatWarning("DeprecatedDeclaration", as: .warning),
+        ]
+}
