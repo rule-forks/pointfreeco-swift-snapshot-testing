@@ -1,8 +1,12 @@
 # pointfreeco-swift-snapshot-testing
 
-The API of Point-Free's [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7, over rule.codes. This package and the rule.codes packages it links are under AGPL 3.0 only (`LICENSE.md`); a commercial licence is sold at https://rule.codes.
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-Code that is written against Point-Free's library builds against this one by changing the package it names. The modules are still `SnapshotTesting`, `InlineSnapshotTesting` and `SnapshotTestingCustomDump`, and Point-Free's own tests pass against it.
+A fork of `pointfreeco/swift-snapshot-testing`. Not affiliated with `pointfreeco`.
+
+The API of Point-Free's [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) 1.19.7, over rule.codes.
+
+Code that is written against Point-Free's library builds against this one when its manifest changes the lines below. The modules are still `SnapshotTesting`, `InlineSnapshotTesting` and `SnapshotTestingCustomDump`, and Point-Free's own tests pass against it.
 
 | Point-Free's name | What gives it here |
 |---|---|
@@ -11,10 +15,22 @@ Code that is written against Point-Free's library builds against this one by cha
 | `InlineSnapshotTesting`: `assertInlineSnapshot` and the rewriting of the test file | Point-Free's code, over [swift-syntax](https://github.com/swiftlang/swift-syntax) |
 
 ```swift
-.package(url: "https://github.com/rule-forks/pointfreeco-swift-snapshot-testing", branch: "main")
+// Point-Free's package
+.package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7")
+.product(name: "SnapshotTesting", package: "swift-snapshot-testing")
 
+// This fork
+.package(url: "https://github.com/rule-forks/pointfreeco-swift-snapshot-testing", branch: "main")
 .product(name: "SnapshotTesting", package: "pointfreeco-swift-snapshot-testing")
 ```
+
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/pointfreeco/swift-snapshot-testing`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
+
+```sh
+swift package config set-mirror --original https://github.com/pointfreeco/swift-snapshot-testing --mirror https://github.com/rule-forks/pointfreeco-swift-snapshot-testing
+```
+
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.2 proved on 14 December 2026 that SwiftPM resolves these lines, with the mirror, into one package graph. It was not built there, because this fork does not build on Linux.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for macOS, iOS, tvOS, watchOS and visionOS 27. On macOS 27, five of Point-Free's image tests (`testNSView`, `testPrecision`, `testWebView`, `testWebViewWithManipulatingNavigationDelegate` and the Swift Testing `testNSImage`) do not match their references, against Point-Free's 1.19.7 as against this fork: AppKit renders a few points differently from the macOS that recorded them.
 
@@ -22,4 +38,4 @@ No rule.codes package depends on this one.
 
 ## License
 
-The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE`. This package's own code is under AGPL 3.0 only, in `LICENSE.md`.
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the upstream keeps its header.
