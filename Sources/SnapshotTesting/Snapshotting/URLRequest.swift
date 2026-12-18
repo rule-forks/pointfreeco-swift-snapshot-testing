@@ -1,8 +1,8 @@
 #if !os(WASI)
-    public import Foundation
-
     #if canImport(FoundationNetworking)
+        import Foundation
         public import FoundationNetworking
+    #else
     #endif
 
     extension Snapshotting where Value == URLRequest, Format == String {

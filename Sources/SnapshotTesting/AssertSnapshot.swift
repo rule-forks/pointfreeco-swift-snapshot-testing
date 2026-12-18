@@ -482,7 +482,7 @@ private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
     static func registerIfNeeded() {
         guard !registered else { return }
         defer { registered = true }
-        if pthread_main_np() != 0 {
+        if Thread.isMainThread {
             XCTestObservationCenter.shared.addTestObserver(CleanCounterBetweenTestCases())
         } else {
             DispatchQueue.main.sync {
