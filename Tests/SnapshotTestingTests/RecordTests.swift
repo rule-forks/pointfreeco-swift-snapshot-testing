@@ -24,8 +24,9 @@ class RecordTests: BaseTestCase {
     snapshotURL =
       testDirectory
       .appendingPathComponent("\(testName).1.json")
+    // Only this test's file: under `--parallel` the other tests use the directory at the same time.
     try? FileManager.default
-      .removeItem(at: snapshotURL.deletingLastPathComponent())
+      .removeItem(at: snapshotURL)
     try? FileManager.default
       .createDirectory(at: testDirectory, withIntermediateDirectories: true)
   }
@@ -33,7 +34,7 @@ class RecordTests: BaseTestCase {
   override func tearDown() {
     super.tearDown()
     try? FileManager.default
-      .removeItem(at: snapshotURL.deletingLastPathComponent())
+      .removeItem(at: snapshotURL)
   }
 
   #if canImport(Darwin)
