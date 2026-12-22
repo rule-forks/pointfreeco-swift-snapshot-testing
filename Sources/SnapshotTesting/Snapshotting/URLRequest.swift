@@ -1,10 +1,12 @@
-#if !os(WASI)
-    #if canImport(FoundationNetworking)
-        import Foundation
-        public import FoundationNetworking
-    #else
-    #endif
+#if os(WASI)
+#elseif canImport(FoundationNetworking)
+    import Foundation
+    public import FoundationNetworking
+#else
+    public import Foundation
+#endif
 
+#if !os(WASI)
     extension Snapshotting where Value == URLRequest, Format == String {
         public static let raw = Snapshotting.raw(pretty: false)
 
