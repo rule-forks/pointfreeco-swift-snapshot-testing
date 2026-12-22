@@ -203,6 +203,7 @@ final class SnapshotTestingTests: BaseTestCase {
   func testNSView() {
     #if os(macOS)
       let button = NSButton()
+      button.appearance = NSAppearance(named: .aqua)
       button.bezelStyle = .rounded
       button.title = "Push Me"
       button.sizeToFit()
@@ -239,6 +240,7 @@ final class SnapshotTestingTests: BaseTestCase {
         label.backgroundColor = .white
       #elseif os(macOS)
         let label = NSTextField()
+        label.appearance = NSAppearance(named: .aqua)
         label.frame = CGRect(origin: .zero, size: CGSize(width: 37, height: 16))
         label.backgroundColor = .white
         label.isBezeled = false

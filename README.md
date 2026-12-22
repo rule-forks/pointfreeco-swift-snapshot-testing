@@ -32,7 +32,7 @@ swift package config set-mirror --original https://github.com/pointfreeco/swift-
 
 A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.2 proved on 14 December 2026 that SwiftPM resolves these lines, with the mirror, into one package graph. It was not built there, because this fork does not build on Linux.
 
-Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for macOS, iOS, tvOS, watchOS and visionOS 27. On macOS 27, five of Point-Free's image tests (`testNSView`, `testPrecision`, `testWebView`, `testWebViewWithManipulatingNavigationDelegate` and the Swift Testing `testNSImage`) do not match their references, against Point-Free's 1.19.7 as against this fork: AppKit renders a few points differently from the macOS that recorded them.
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for macOS, iOS, tvOS, watchOS and visionOS 27. The references of its image tests `testNSView`, `testWebView`, `testWebViewWithManipulatingNavigationDelegate` and `testNSImage` are recorded on macOS 27, which draws a few points differently from the macOS that recorded Point-Free's. `testNSView` and `testPrecision` draw in the light appearance, whatever the Mac's setting. The reference of `testNSImage` was recorded on a Display P3 screen, and the test can fail on a screen with another colour profile.
 
 No rule.codes package depends on this one.
 
