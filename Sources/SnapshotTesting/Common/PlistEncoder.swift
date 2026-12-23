@@ -376,7 +376,7 @@ private class _PlistReferencingEncoder: _PlistEncoder {
     }
 
     override fileprivate var canEncodeNewValue: Bool {
-        return self.storage.count == self.codingPath.count - self.encoder.codingPath.count - 1
+        return self.codingPath.count - self.encoder.codingPath.count == self.storage.count + 1
     }
 
     deinit {
