@@ -408,7 +408,7 @@
     @available(iOS 10.0, tvOS 10.0, macOS 10.13, *)
     final class ThresholdImageProcessorKernel: CIImageProcessorKernel {
 
-        override class func process(
+        override static func process(
             with inputs: [any CIImageProcessorInput]?,
             arguments: [String: Any]?,
             output: any CIImageProcessorOutput
