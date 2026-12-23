@@ -345,14 +345,14 @@ private func writeInlineSnapshot(
 
         let diffableLines = context.diffable.split(separator: "\n")
 
-        let numberSigns: String
-        if context.diffable.hasEscapedSpecialCharactersLiteral() {
-            numberSigns = String(repeating: "#", count: context.diffable.numberOfNumberSignsNeeded())
-        } else if nil != diffableLines.first(where: { $0.endsInBackslash() }) {
-            numberSigns = "#"
-        } else {
-            numberSigns = ""
-        }
+        let numberSigns: String =
+            if context.diffable.hasEscapedSpecialCharactersLiteral() {
+                String(repeating: "#", count: context.diffable.numberOfNumberSignsNeeded())
+            } else if nil != diffableLines.first(where: { $0.endsInBackslash() }) {
+                "#"
+            } else {
+                ""
+            }
         let multiLineStringLiteralTerminatorPre = numberSigns + multiLineStringLiteralTerminator
         let multiLineStringLiteralTerminatorPost = multiLineStringLiteralTerminator + numberSigns
 

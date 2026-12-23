@@ -215,14 +215,14 @@ public func verifySnapshot<Value, Format>(
                 snapshotDirectory.map { URL(fileURLWithPath: $0, isDirectory: true) }
                 ?? snapshotsBaseUrl.appendingPathComponent("__Snapshots__").appendingPathComponent(fileName)
 
-            let identifier: String
-            if let name {
-                identifier = sanitizePathComponent(name)
-            } else {
-                identifier = String(
-                    counter.next(for: snapshotDirectoryUrl.appendingPathComponent(testName).absoluteString)
-                )
-            }
+            let identifier: String =
+                if let name {
+                    sanitizePathComponent(name)
+                } else {
+                    String(
+                        counter.next(for: snapshotDirectoryUrl.appendingPathComponent(testName).absoluteString)
+                    )
+                }
 
             let testName = sanitizePathComponent(testName)
             var snapshotFileUrl =
@@ -419,12 +419,12 @@ public func verifySnapshot<Value, Format>(
                 failedFilePath: failedSnapshotFileUrl.path
             )
 
-            var failureMessage: String
-            if let name {
-                failureMessage = "Snapshot \"\(name)\" does not match reference."
-            } else {
-                failureMessage = "Snapshot does not match reference."
-            }
+            var failureMessage: String =
+                if let name {
+                    "Snapshot \"\(name)\" does not match reference."
+                } else {
+                    "Snapshot does not match reference."
+                }
 
             if record == .failed {
                 try recordSnapshot(writeToDisk: true)
