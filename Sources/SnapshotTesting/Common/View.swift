@@ -996,15 +996,18 @@
             #endif
             return nil
         }
-        #if os(iOS) || os(tvOS)
-            func asImage() -> Image {
-                let renderer = UIGraphicsImageRenderer(bounds: bounds)
+    }
+
+    #if os(iOS) || os(tvOS)
+        extension Image {
+            static func from(_ view: View) -> Image {
+                let renderer = UIGraphicsImageRenderer(bounds: view.bounds)
                 return renderer.image { rendererContext in
-                    layer.render(in: rendererContext.cgContext)
+                    view.layer.render(in: rendererContext.cgContext)
                 }
             }
-        #endif
-    }
+        }
+    #endif
 
     #if os(iOS) || os(tvOS)
         extension UIApplication {

@@ -55,7 +55,7 @@
                 "Error: No image could be generated for this view as its size was zero. Please set an explicit size in the test."
             label.textAlignment = .center
             label.numberOfLines = 3
-            return label.asImage()
+            return UIImage.from(label)
         }
     }
 
