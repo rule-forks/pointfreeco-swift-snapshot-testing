@@ -428,6 +428,7 @@ private let multiLineStringLiteralTerminator = "\"\"\""
 private let extendedOpeningStringDelimitersPattern = #"#{0,}\"\"\""#
 private let extendedClosingStringDelimitersPattern = ##"\"\"\"#{0,}"##
 
+// SAFETY: the synchronous deprecated writer records from any thread, so no actor; a dictionary has no atomic form.
 private let recordings = Mutex<Recordings>([:])
 
 @available(*, deprecated, renamed: "assertSnapshot(of:as:named:record:timeout:file:testName:line:)")
