@@ -1,4 +1,3 @@
-import Foundation
 
 struct _PlistKey: CodingKey {
     public var stringValue: String

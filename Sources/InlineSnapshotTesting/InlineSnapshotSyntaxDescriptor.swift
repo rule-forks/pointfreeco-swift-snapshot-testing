@@ -1,5 +1,5 @@
 public import Foundation
-internal import Synchronization
+public import Synchronization
 
 #if canImport(SwiftSyntax509)
     @_spi(Internals) public import SnapshotTesting
@@ -235,8 +235,9 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
         }
     }()
 
+    // SAFETY: parallel tests record their inline snapshots synchronously, from any thread.
     @_spi(Internals)
-    public let inlineSnapshotState: LockIsolated<[File: [InlineSnapshot]]> = LockIsolated([:])
+    public let inlineSnapshotState = Mutex<[File: [InlineSnapshot]]>([:])
 
     private struct TestSource: Sendable {
         let source: String
@@ -262,7 +263,8 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
         return testSource
     }
 
-    private let testSourceCache: LockIsolated<[File: TestSource]> = LockIsolated([:])
+    // SAFETY: parallel tests read and fill the cache synchronously, from any thread.
+    private let testSourceCache = Mutex<[File: TestSource]>([:])
 
     private func writeInlineSnapshots() {
         inlineSnapshotState.withLock { inlineSnapshotState in
@@ -271,7 +273,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                 let line = snapshots.first?.line ?? 1
                 guard let testSource = try? testSource(file: file)
                 else {
-                    fatalError("Couldn't load snapshot from disk", file: file.path, line: line)
+                    snapshotNotLoaded(file: file.path, line: line)
                 }
                 let snapshotRewriter = SnapshotRewriter(
                     file: file,
@@ -288,7 +290,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                         try updatedSource.write(toFile: "\(file.path)", atomically: true, encoding: .utf8)
                     }
                 } catch {
-                    fatalError("Threw error: \(error)", file: file.path, line: line)
+                    snapshotNotWritten(error, file: file.path, line: line)
                 }
             }
         }
@@ -443,7 +445,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                             functionCallExpr.trailingClosure = nil
                         }
                     } else {
-                        fatalError("No closure can take the trailing place")
+                        noTrailingClosureCandidate()
                     }
 
                 case 1...:
@@ -512,11 +514,11 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                         }
                         functionCallExpr.additionalTrailingClosures.append(newElement)
                     } else {
-                        fatalError("No closure to append")
+                        noClosureToAppend()
                     }
 
                 default:
-                    fatalError("The argument is not a kind a closure replaces")
+                    argumentNotReplaceable()
                 }
             }
 
@@ -652,4 +654,33 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
 
 extension InlineSnapshotSyntaxDescriptor {
     public static let defaultTrailingClosureLabel = "matches"
+}
+
+private func snapshotNotLoaded(file: StaticString, line: UInt) -> Never {
+    fatalError("Couldn't load snapshot from disk", file: file, line: line)
+}
+
+private func snapshotNotWritten(_ error: any Swift.Error, file: StaticString, line: UInt) -> Never {
+    fatalError("Threw error: \(error)", file: file, line: line)
+}
+
+private func noTrailingClosureCandidate(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("No closure can take the trailing place", file: file, line: line)
+}
+
+private func noClosureToAppend(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("No closure to append", file: file, line: line)
+}
+
+private func argumentNotReplaceable(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("The argument is not a kind a closure replaces", file: file, line: line)
 }

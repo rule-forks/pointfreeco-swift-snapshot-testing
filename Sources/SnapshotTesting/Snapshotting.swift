@@ -1,4 +1,3 @@
-import Foundation
 
 public struct Snapshotting<Value, Format> {
     public var pathExtension: String?

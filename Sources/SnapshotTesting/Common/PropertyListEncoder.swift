@@ -386,7 +386,7 @@ private class _PlistReferencingEncoder: _PlistEncoder {
         switch self.storage.count {
         case 0: value = NSDictionary()
         case 1: value = self.storage.popContainer()
-        default: fatalError("Referencing encoder deallocated with multiple containers on stack.")
+        default: multipleContainersOnStack()
         }
 
         switch self.reference {
@@ -615,4 +615,11 @@ extension _PlistReferencingEncoder {
 
         case dictionary(NSMutableDictionary, String)
     }
+}
+
+private func multipleContainersOnStack(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("Referencing encoder deallocated with multiple containers on stack.", file: file, line: line)
 }
