@@ -303,10 +303,13 @@ private struct Context {
     let lineIndex: Int
 }
 
+private struct InlineError: LocalizedError {
+}
+
 private func writeInlineSnapshot(
     _ recordings: inout Recordings,
     _ context: Context
-) throws -> Context {
+) throws(InlineError) -> Context {
     var sourceCodeLines = context.sourceCode
         .split(separator: "\n", omittingEmptySubsequences: false)
 
@@ -333,13 +336,6 @@ private func writeInlineSnapshot(
     }
 
     guard sourceCodeLines[functionLineIndex].hasSuffix(multiLineStringLiteralTerminator) else {
-        struct InlineError: LocalizedError {
-            var errorDescription: String? {
-                return """
-                    To use inline snapshots, please convert the "with" argument to a multi-line literal.
-                    """
-            }
-        }
         throw InlineError()
     }
 
@@ -558,5 +554,13 @@ extension Context {
             fileName: fileName,
             lineIndex: lineIndex
         )
+    }
+}
+
+extension InlineError {
+    var errorDescription: String? {
+        return """
+            To use inline snapshots, please convert the "with" argument to a multi-line literal.
+            """
     }
 }

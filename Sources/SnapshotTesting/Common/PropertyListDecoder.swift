@@ -123,7 +123,7 @@ private struct _PlistUnkeyedDecodingContainer: UnkeyedDecodingContainer {
 
 extension _PlistDecoder: SingleValueDecodingContainer {
 
-    private func expectNonNull<T>(_ type: T.Type) throws {
+    private func expectNonNull<T>(_ type: T.Type) throws(DecodingError) {
         guard !self.decodeNil() else {
             throw DecodingError.valueNotFound(
                 type,
@@ -310,7 +310,7 @@ extension _PlistDecoder: SingleValueDecodingContainer {
 }
 
 extension _PlistDecoder {
-    fileprivate func unbox(_ value: Any, as type: Bool.Type) throws -> Bool? {
+    fileprivate func unbox(_ value: Any, as type: Bool.Type) throws(DecodingError) -> Bool? {
         if let string = value as? String, string == _plistNull { return nil }
 
         if let number = value as? NSNumber {
@@ -325,7 +325,7 @@ extension _PlistDecoder {
         throw DecodingError._typeMismatch(at: self.codingPath, expectation: type, reality: value)
     }
 
-    fileprivate func unbox(_ value: Any, as type: Int.Type) throws -> Int? {
+    fileprivate func unbox(_ value: Any, as type: Int.Type) throws(DecodingError) -> Int? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -346,7 +346,7 @@ extension _PlistDecoder {
         return int
     }
 
-    fileprivate func unbox(_ value: Any, as type: Int8.Type) throws -> Int8? {
+    fileprivate func unbox(_ value: Any, as type: Int8.Type) throws(DecodingError) -> Int8? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -367,7 +367,7 @@ extension _PlistDecoder {
         return int8
     }
 
-    fileprivate func unbox(_ value: Any, as type: Int16.Type) throws -> Int16? {
+    fileprivate func unbox(_ value: Any, as type: Int16.Type) throws(DecodingError) -> Int16? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -388,7 +388,7 @@ extension _PlistDecoder {
         return int16
     }
 
-    fileprivate func unbox(_ value: Any, as type: Int32.Type) throws -> Int32? {
+    fileprivate func unbox(_ value: Any, as type: Int32.Type) throws(DecodingError) -> Int32? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -409,7 +409,7 @@ extension _PlistDecoder {
         return int32
     }
 
-    fileprivate func unbox(_ value: Any, as type: Int64.Type) throws -> Int64? {
+    fileprivate func unbox(_ value: Any, as type: Int64.Type) throws(DecodingError) -> Int64? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -430,7 +430,7 @@ extension _PlistDecoder {
         return int64
     }
 
-    fileprivate func unbox(_ value: Any, as type: UInt.Type) throws -> UInt? {
+    fileprivate func unbox(_ value: Any, as type: UInt.Type) throws(DecodingError) -> UInt? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -451,7 +451,7 @@ extension _PlistDecoder {
         return uint
     }
 
-    fileprivate func unbox(_ value: Any, as type: UInt8.Type) throws -> UInt8? {
+    fileprivate func unbox(_ value: Any, as type: UInt8.Type) throws(DecodingError) -> UInt8? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -472,7 +472,7 @@ extension _PlistDecoder {
         return uint8
     }
 
-    fileprivate func unbox(_ value: Any, as type: UInt16.Type) throws -> UInt16? {
+    fileprivate func unbox(_ value: Any, as type: UInt16.Type) throws(DecodingError) -> UInt16? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -493,7 +493,7 @@ extension _PlistDecoder {
         return uint16
     }
 
-    fileprivate func unbox(_ value: Any, as type: UInt32.Type) throws -> UInt32? {
+    fileprivate func unbox(_ value: Any, as type: UInt32.Type) throws(DecodingError) -> UInt32? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -514,7 +514,7 @@ extension _PlistDecoder {
         return uint32
     }
 
-    fileprivate func unbox(_ value: Any, as type: UInt64.Type) throws -> UInt64? {
+    fileprivate func unbox(_ value: Any, as type: UInt64.Type) throws(DecodingError) -> UInt64? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -535,7 +535,7 @@ extension _PlistDecoder {
         return uint64
     }
 
-    fileprivate func unbox(_ value: Any, as type: Float.Type) throws -> Float? {
+    fileprivate func unbox(_ value: Any, as type: Float.Type) throws(DecodingError) -> Float? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -556,7 +556,7 @@ extension _PlistDecoder {
         return float
     }
 
-    fileprivate func unbox(_ value: Any, as type: Double.Type) throws -> Double? {
+    fileprivate func unbox(_ value: Any, as type: Double.Type) throws(DecodingError) -> Double? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let number = value as? NSNumber, number !== kCFBooleanTrue, number !== kCFBooleanFalse
@@ -577,7 +577,7 @@ extension _PlistDecoder {
         return double
     }
 
-    fileprivate func unbox(_ value: Any, as type: String.Type) throws -> String? {
+    fileprivate func unbox(_ value: Any, as type: String.Type) throws(DecodingError) -> String? {
         guard let string = value as? String else {
             throw DecodingError._typeMismatch(at: self.codingPath, expectation: type, reality: value)
         }
@@ -585,7 +585,7 @@ extension _PlistDecoder {
         return string == _plistNull ? nil : string
     }
 
-    fileprivate func unbox(_ value: Any, as type: Date.Type) throws -> Date? {
+    fileprivate func unbox(_ value: Any, as type: Date.Type) throws(DecodingError) -> Date? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let date = value as? Date else {
@@ -595,7 +595,7 @@ extension _PlistDecoder {
         return date
     }
 
-    fileprivate func unbox(_ value: Any, as type: Data.Type) throws -> Data? {
+    fileprivate func unbox(_ value: Any, as type: Data.Type) throws(DecodingError) -> Data? {
         if let string = value as? String, string == _plistNull { return nil }
 
         guard let data = value as? Data else {
@@ -1190,7 +1190,7 @@ extension _PlistKeyedDecodingContainer {
         return _PlistUnkeyedDecodingContainer(referencing: self.decoder, wrapping: array)
     }
 
-    private func _superDecoder(forKey key: __owned some CodingKey) throws -> any Decoder {
+    private func _superDecoder(forKey key: __owned some CodingKey) -> any Decoder {
         self.decoder.codingPath.append(key)
         defer { self.decoder.codingPath.removeLast() }
 
@@ -1203,11 +1203,11 @@ extension _PlistKeyedDecodingContainer {
     }
 
     public func superDecoder() throws -> any Decoder {
-        return try _superDecoder(forKey: _PlistKey.super)
+        return _superDecoder(forKey: _PlistKey.super)
     }
 
     public func superDecoder(forKey key: Key) throws -> any Decoder {
-        return try _superDecoder(forKey: key)
+        return _superDecoder(forKey: key)
     }
 }
 
