@@ -56,6 +56,12 @@ extension String {
     }
 
     func numberOfNumberSignsNeeded() -> Int {
-        split { $0 != "#" }.map(\.count).max() ?? 1
+        let segments: [Substring.UnicodeScalarView] = unicodeScalars.split(
+            separator: "\"",
+            omittingEmptySubsequences: false
+        )
+        return segments.dropFirst()
+            .map { 1 + $0.prefix(while: { $0 == "#" }).count }
+            .max() ?? 1
     }
 }

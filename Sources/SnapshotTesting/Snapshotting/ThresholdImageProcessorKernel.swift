@@ -9,12 +9,12 @@
             perceptualPrecision: Float = 1,
             scale: CGFloat? = nil
         ) -> Diffing {
-            let imageScale: CGFloat
-            if let scale, scale != 0.0 {
-                imageScale = scale
-            } else {
-                imageScale = UIScreen.main.scale
-            }
+            let imageScale: CGFloat =
+                if let scale, scale != 0.0 {
+                    scale
+                } else {
+                    UIScreen.main.scale
+                }
             let toData: (UIImage) -> Data = { $0.pngData() ?? emptyImage().pngData() ?? Data() }
             return .diff(
                 toData: toData,
@@ -408,7 +408,7 @@
     @available(iOS 10.0, tvOS 10.0, macOS 10.13, *)
     final class ThresholdImageProcessorKernel: CIImageProcessorKernel {
 
-        override class func process(
+        override static func process(
             with inputs: [any CIImageProcessorInput]?,
             arguments: [String: Any]?,
             output: any CIImageProcessorOutput
