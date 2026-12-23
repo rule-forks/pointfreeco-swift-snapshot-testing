@@ -367,7 +367,7 @@ private class _PlistReferencingEncoder: _PlistEncoder {
 
     fileprivate init(
         referencing encoder: _PlistEncoder,
-        at key: any CodingKey,
+        at key: some CodingKey,
         wrapping dictionary: NSMutableDictionary
     ) {
         self.encoder = encoder

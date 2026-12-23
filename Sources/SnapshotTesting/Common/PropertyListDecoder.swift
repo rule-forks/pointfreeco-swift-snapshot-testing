@@ -1187,7 +1187,7 @@ extension _PlistKeyedDecodingContainer {
         return _PlistUnkeyedDecodingContainer(referencing: self.decoder, wrapping: array)
     }
 
-    private func _superDecoder(forKey key: __owned any CodingKey) throws -> any Decoder {
+    private func _superDecoder(forKey key: __owned some CodingKey) throws -> any Decoder {
         self.decoder.codingPath.append(key)
         defer { self.decoder.codingPath.removeLast() }
 
