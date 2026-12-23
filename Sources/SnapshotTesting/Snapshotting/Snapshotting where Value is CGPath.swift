@@ -1,6 +1,5 @@
 #if os(macOS)
     public import AppKit
-    import Cocoa
     public import CoreGraphics
 
     extension Snapshotting where Value == CGPath, Format == NSImage {

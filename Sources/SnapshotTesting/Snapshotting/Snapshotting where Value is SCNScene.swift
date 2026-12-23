@@ -1,8 +1,6 @@
 #if os(iOS) || os(macOS) || os(tvOS)
     public import SceneKit
-    #if os(macOS)
-        import Cocoa
-    #elseif os(iOS) || os(tvOS)
+    #if os(iOS) || os(tvOS)
         public import UIKit
     #endif
 
@@ -49,5 +47,11 @@
                 return view
             }
         }
+    }
+
+    @MainActor
+    func sceneKitImage(of view: View) -> (() -> Image)? {
+        guard let view = view as? SCNView else { return nil }
+        return { view.snapshot() }
     }
 #endif

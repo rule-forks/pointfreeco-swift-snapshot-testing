@@ -22,7 +22,20 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "SnapshotTesting"
+            name: "SnapshotTesting AppKit"
+        ),
+        .target(
+            name: "SnapshotTesting WebKit"
+        ),
+        .target(
+            name: "SnapshotTesting",
+            dependencies: [
+                .target(name: "SnapshotTesting AppKit", condition: .when(platforms: [.macOS])),
+                .target(
+                    name: "SnapshotTesting WebKit",
+                    condition: .when(platforms: [.macOS, .macCatalyst, .iOS])
+                ),
+            ]
         ),
         .testTarget(
             name: "SnapshotTestingTests",

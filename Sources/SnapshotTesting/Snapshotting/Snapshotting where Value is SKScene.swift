@@ -1,8 +1,6 @@
 #if os(iOS) || os(macOS) || os(tvOS)
     public import SpriteKit
-    #if os(macOS)
-        import Cocoa
-    #elseif os(iOS) || os(tvOS)
+    #if os(iOS) || os(tvOS)
         public import UIKit
     #endif
 
@@ -48,6 +46,21 @@
                 view.presentScene(scene)
                 return view
             }
+        }
+    }
+
+    @MainActor
+    func spriteKitImage(of view: View) -> (() -> Image)? {
+        guard let view = view as? SKView else { return nil }
+        return {
+            guard let scene = view.scene, let texture = view.texture(from: scene) else {
+                preconditionFailure("The SKView has no scene to render.")
+            }
+            #if os(macOS)
+                return Image(cgImage: texture.cgImage(), size: view.bounds.size)
+            #elseif os(iOS) || os(tvOS)
+                return Image(cgImage: texture.cgImage())
+            #endif
         }
     }
 #endif

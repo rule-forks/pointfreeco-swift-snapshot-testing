@@ -1,6 +1,8 @@
 #if canImport(SwiftUI)
     public import Foundation
-    import SwiftUI
+    #if os(iOS) || os(tvOS)
+        public import SwiftUI
+    #endif
 
     public enum SwiftUISnapshotLayout {
         #if os(iOS) || os(tvOS)

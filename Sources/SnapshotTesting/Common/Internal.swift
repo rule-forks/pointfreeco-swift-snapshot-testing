@@ -1,9 +1,4 @@
-#if os(macOS)
-    import Cocoa
-    typealias Image = NSImage
-    typealias ImageView = NSImageView
-    typealias View = NSView
-#elseif os(iOS) || os(tvOS)
+#if os(iOS) || os(tvOS)
     public import UIKit
     typealias Image = UIImage
     typealias ImageView = UIImageView

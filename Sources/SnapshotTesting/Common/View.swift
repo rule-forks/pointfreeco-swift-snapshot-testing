@@ -2,13 +2,11 @@
     #if os(macOS)
         public import Cocoa
     #endif
-    import SceneKit
-    import SpriteKit
     #if os(iOS) || os(tvOS)
         public import UIKit
     #endif
     #if os(iOS) || os(macOS)
-        import WebKit
+        import SnapshotTesting_WebKit
     #endif
 
     #if os(iOS) || os(tvOS)
@@ -835,6 +833,12 @@
         }
     #endif
 
+    #if os(macOS)
+        typealias Image = NSImage
+        typealias ImageView = NSImageView
+        typealias View = NSView
+    #endif
+
     func addImagesForRenderedViews(_ view: View) -> [Async<View>] {
         return view.snapshot
             .map { async in
@@ -870,66 +874,13 @@
                 #endif
                 return perform()
             }
-            if let scnView = self as? SCNView {
-                return Async(value: inWindow { scnView.snapshot() })
-            } else if let skView = self as? SKView {
-                if #available(macOS 10.11, *) {
-                    let cgImage = inWindow { () -> CGImage in
-                        guard let scene = skView.scene, let texture = skView.texture(from: scene) else {
-                            preconditionFailure("The SKView has no scene to render.")
-                        }
-                        return texture.cgImage()
-                    }
-                    #if os(macOS)
-                        let image = Image(cgImage: cgImage, size: skView.bounds.size)
-                    #elseif os(iOS) || os(tvOS)
-                        let image = Image(cgImage: cgImage)
-                    #endif
-                    return Async(value: image)
-                } else {
-                    skViewSnapshotsUnavailable()
-                }
+            if let draw = sceneKitImage(of: self) ?? spriteKitImage(of: self) {
+                return Async(value: inWindow(draw))
             }
             #if os(iOS) || os(macOS)
-                if let wkWebView = self as? WKWebView {
+                if let web = WebSnapshot(self) {
                     return Async<Image> { callback in
-                        let work = {
-                            if #available(iOS 11.0, macOS 10.13, *) {
-                                inWindow {
-                                    guard wkWebView.frame.width != 0, wkWebView.frame.height != 0 else {
-                                        callback(Image())
-                                        return
-                                    }
-                                    let configuration = WKSnapshotConfiguration()
-                                    if #available(iOS 13, macOS 10.15, *) {
-                                        configuration.afterScreenUpdates = false
-                                    }
-                                    wkWebView.takeSnapshot(with: configuration) { image, _ in
-                                        guard let image else { preconditionFailure("The web view gave no snapshot.") }
-                                        callback(image)
-                                    }
-                                }
-                            } else {
-                                #if os(iOS)
-                                    webViewSnapshotsRequire("iOS 11.0")
-                                #elseif os(macOS)
-                                    webViewSnapshotsRequire("macOS 10.13")
-                                #endif
-                            }
-                        }
-
-                        if wkWebView.isLoading {
-                            var subscription: NSKeyValueObservation?
-                            subscription = wkWebView.observe(\.isLoading, options: [.initial, .new]) { _, change in
-                                subscription?.invalidate()
-                                subscription = nil
-                                if change.newValue == false {
-                                    work()
-                                }
-                            }
-                        } else {
-                            work()
-                        }
+                        web.take(within: { inWindow($0) }, then: callback)
                     }
                 }
             #endif
@@ -1185,21 +1136,6 @@ extension Array {
             }
         }
     }
-}
-
-private func skViewSnapshotsUnavailable(
-    file: StaticString = #file,
-    line: UInt = #line
-) -> Never {
-    fatalError("Taking SKView snapshots requires macOS 10.11 or greater", file: file, line: line)
-}
-
-private func webViewSnapshotsRequire(
-    _ system: String,
-    file: StaticString = #file,
-    line: UInt = #line
-) -> Never {
-    fatalError("Taking WKWebView snapshots requires \(system) or greater", file: file, line: line)
 }
 
 private func keyWindowMissing(

@@ -1,6 +1,5 @@
 #if os(macOS)
     public import AppKit
-    import Cocoa
     public import QuartzCore
 
     extension Snapshotting where Value == CALayer, Format == NSImage {

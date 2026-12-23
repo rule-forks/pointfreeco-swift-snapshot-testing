@@ -1,6 +1,5 @@
 #if os(macOS)
     public import AppKit
-    import Cocoa
 
     extension Snapshotting where Value == NSView, Format == NSImage {
         public static var image: Snapshotting {
