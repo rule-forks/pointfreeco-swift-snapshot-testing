@@ -119,6 +119,8 @@ public struct SnapshotTestingConfiguration: Sendable {
                 }
             """
         }
+        // swift-linter:disable:next raw concept
+        // REASON: Point-Free's public signature; the fork keeps that API.
         public func callAsFunction(currentFilePath: String, failedFilePath: String) -> String {
             self.tool(currentFilePath, failedFilePath)
         }
