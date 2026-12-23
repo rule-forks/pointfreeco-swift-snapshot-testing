@@ -173,24 +173,6 @@ public import Foundation
             }
         }
     }
-#else
-    @available(*, unavailable, message: "'assertInlineSnapshot' requires 'swift-syntax' >= 509.0.0")
-    public func assertInlineSnapshot<Value>(
-        of value: @autoclosure () throws -> Value?,
-        as snapshotting: Snapshotting<Value, String>,
-        message: @autoclosure () -> String = "",
-        record isRecording: Bool? = nil,
-        timeout: TimeInterval = 5,
-        syntaxDescriptor: InlineSnapshotSyntaxDescriptor = InlineSnapshotSyntaxDescriptor(),
-        matches expected: (() -> String)? = nil,
-        fileID: StaticString = #fileID,
-        file filePath: StaticString = #filePath,
-        function: StaticString = #function,
-        line: UInt = #line,
-        column: UInt = #column
-    ) {
-        fatalError()
-    }
 #endif
 
 public struct InlineSnapshotSyntaxDescriptor: Hashable {
