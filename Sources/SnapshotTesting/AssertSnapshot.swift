@@ -178,6 +178,8 @@ public func verifySnapshot<Value, Format>(
     as snapshotting: Snapshotting<Value, Format>,
     named name: String? = nil,
     record: SnapshotTestingConfiguration.Record? = nil,
+    // swift-linter:disable:next raw concept
+    // REASON: Point-Free's public signature; the fork keeps that API.
     snapshotDirectory: String? = nil,
     timeout: TimeInterval = 5,
     fileID: StaticString = #fileID,
