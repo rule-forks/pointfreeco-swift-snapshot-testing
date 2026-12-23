@@ -293,6 +293,8 @@ private typealias Recordings = [String: [FileRecording]]
 private struct Context {
     let sourceCode: String
     let diffable: String
+    // swift-linter:disable:next raw concept
+    // REASON: `#file`'s text, the key of the recordings in Point-Free's deprecated inline snapshot writer.
     let fileName: String
     let lineIndex: Int
 }
@@ -343,14 +345,14 @@ private func writeInlineSnapshot(
 
         let diffableLines = context.diffable.split(separator: "\n")
 
-        let numberSigns: String
-        if context.diffable.hasEscapedSpecialCharactersLiteral() {
-            numberSigns = String(repeating: "#", count: context.diffable.numberOfNumberSignsNeeded())
-        } else if nil != diffableLines.first(where: { $0.endsInBackslash() }) {
-            numberSigns = "#"
-        } else {
-            numberSigns = ""
-        }
+        let numberSigns: String =
+            if context.diffable.hasEscapedSpecialCharactersLiteral() {
+                String(repeating: "#", count: context.diffable.numberOfNumberSignsNeeded())
+            } else if nil != diffableLines.first(where: { $0.endsInBackslash() }) {
+                "#"
+            } else {
+                ""
+            }
         let multiLineStringLiteralTerminatorPre = numberSigns + multiLineStringLiteralTerminator
         let multiLineStringLiteralTerminatorPost = multiLineStringLiteralTerminator + numberSigns
 

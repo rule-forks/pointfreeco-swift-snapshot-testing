@@ -1104,12 +1104,12 @@
         private let offscreen: CGFloat = 10_000
 
         func renderer(bounds: CGRect, for traits: UITraitCollection) -> UIGraphicsImageRenderer {
-            let renderer: UIGraphicsImageRenderer
-            if #available(iOS 11.0, tvOS 11.0, *) {
-                renderer = UIGraphicsImageRenderer(bounds: bounds, format: .init(for: traits))
-            } else {
-                renderer = UIGraphicsImageRenderer(bounds: bounds)
-            }
+            let renderer: UIGraphicsImageRenderer =
+                if #available(iOS 11.0, tvOS 11.0, *) {
+                    UIGraphicsImageRenderer(bounds: bounds, format: .init(for: traits))
+                } else {
+                    UIGraphicsImageRenderer(bounds: bounds)
+                }
             return renderer
         }
 
@@ -1174,12 +1174,12 @@
         }
 
         private func getKeyWindow() -> UIWindow? {
-            var window: UIWindow?
-            if #available(iOS 13.0, *) {
-                window = UIApplication.sharedIfAvailable?.windows.first { $0.isKeyWindow }
-            } else {
-                window = UIApplication.sharedIfAvailable?.keyWindow
-            }
+            let window: UIWindow? =
+                if #available(iOS 13.0, *) {
+                    UIApplication.sharedIfAvailable?.windows.first { $0.isKeyWindow }
+                } else {
+                    UIApplication.sharedIfAvailable?.keyWindow
+                }
             return window
         }
 
