@@ -63,7 +63,7 @@ open class PropertyListEncoder {
             )
         }
 
-        do {
+        do throws(any Swift.Error) {
             return try PropertyListSerialization.data(
                 fromPropertyList: topLevel,
                 format: self.outputFormat,

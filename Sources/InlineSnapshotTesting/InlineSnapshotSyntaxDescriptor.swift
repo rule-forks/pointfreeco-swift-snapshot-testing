@@ -27,7 +27,7 @@ public import Synchronization
         let record = record ?? SnapshotTestingConfiguration.current?.record ?? _record
         withSnapshotTesting(record: record) {
             let _: Void = installTestObserver
-            do {
+            do throws(any Swift.Error) {
                 var actual: String?
                 let expectation = XCTestExpectation()
                 if let value = try value() {
@@ -288,7 +288,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                     sourceLocationConverter: loaded.sourceLocationConverter
                 )
                 let updatedSource = snapshotRewriter.visit(loaded.sourceFile).description
-                do {
+                do throws(any Swift.Error) {
                     if loaded.source != updatedSource {
                         try updatedSource.write(toFile: "\(file.path)", atomically: true, encoding: .utf8)
                     }

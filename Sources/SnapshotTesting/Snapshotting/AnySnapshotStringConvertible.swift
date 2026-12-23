@@ -41,7 +41,7 @@ extension Snapshotting where Format == String {
         ]
 
         var snapshotting = SimplySnapshotting.lines.pullback { (data: Value) in
-            do {
+            do throws(any Swift.Error) {
                 return try String(
                     decoding: JSONSerialization.data(
                         withJSONObject: data,
