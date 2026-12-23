@@ -13,8 +13,8 @@ extension DecodingError {
     }
 }
 
-let kCFBooleanTrue = NSNumber(booleanLiteral: true)
-let kCFBooleanFalse = NSNumber(booleanLiteral: false)
+let kCFBooleanTrue = NSNumber(value: true)
+let kCFBooleanFalse = NSNumber(value: false)
 
 open class PropertyListEncoder {
 
