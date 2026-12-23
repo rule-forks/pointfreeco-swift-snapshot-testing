@@ -217,7 +217,7 @@ public func verifySnapshot<Value, Format>(
 
     let record = record ?? SnapshotTestingConfiguration.current?.record ?? _record
     return withSnapshotTesting(record: record) { () -> String? in
-        do {
+        do throws(any Swift.Error) {
             let fileUrl = URL(fileURLWithPath: "\(filePath)", isDirectory: false)
             let fileName = fileUrl.deletingPathExtension().lastPathComponent
 

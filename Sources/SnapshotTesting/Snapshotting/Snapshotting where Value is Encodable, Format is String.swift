@@ -10,7 +10,7 @@ extension Snapshotting where Value: Encodable, Format == String {
 
     public static func json(_ encoder: JSONEncoder) -> Snapshotting {
         var snapshotting = SimplySnapshotting.lines.pullback { (encodable: Value) in
-            do {
+            do throws(any Swift.Error) {
                 return try String(decoding: encoder.encode(encodable), as: UTF8.self)
             } catch {
                 preconditionFailure("The value could not be encoded: \(error)")
@@ -28,7 +28,7 @@ extension Snapshotting where Value: Encodable, Format == String {
 
     public static func plist(_ encoder: PropertyListEncoder) -> Snapshotting {
         var snapshotting = SimplySnapshotting.lines.pullback { (encodable: Value) in
-            do {
+            do throws(any Swift.Error) {
                 return try String(decoding: encoder.encode(encodable), as: UTF8.self)
             } catch {
                 preconditionFailure("The value could not be encoded: \(error)")

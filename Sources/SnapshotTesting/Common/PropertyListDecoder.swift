@@ -16,7 +16,7 @@ open class PropertyListDecoder {
         format: inout PropertyListSerialization.PropertyListFormat
     ) throws -> T {
         let topLevel: Any
-        do {
+        do throws(any Swift.Error) {
             topLevel = unsafe try PropertyListSerialization.propertyList(
                 from: data,
                 options: [],
