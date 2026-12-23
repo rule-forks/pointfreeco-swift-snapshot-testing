@@ -1,5 +1,5 @@
 public import Foundation
-public import Synchronization
+import Synchronization
 
 #if canImport(SwiftSyntax509)
     @_spi(Internals) public import SnapshotTesting
@@ -236,9 +236,14 @@ extension InlineSnapshotSyntaxDescriptor {
         }
     }()
 
-    // SAFETY: parallel tests record their inline snapshots synchronously, from any thread.
     @_spi(Internals)
-    public let inlineSnapshotState = Mutex<[File: [InlineSnapshot]]>([:])
+    public var inlineSnapshotState: LockIsolated<[File: [InlineSnapshot]]> {
+        get { recordedInlineSnapshots.withLock { $0 } }
+        set { recordedInlineSnapshots.withLock { $0 = newValue } }
+    }
+
+    // SAFETY: parallel tests record their inline snapshots synchronously, from any thread.
+    private let recordedInlineSnapshots = Mutex(LockIsolated<[File: [InlineSnapshot]]>([:]))
 
     private struct TestSource: Sendable {
         let source: String

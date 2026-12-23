@@ -52,7 +52,7 @@
                     viewController: .init()
                 )
                 defer { dispose() }
-                let description = view.perform(Selector(("recursiveDescription"))).retain().takeUnretainedValue()
+                let description = unsafe view.perform(Selector(("recursiveDescription"))).retain().takeUnretainedValue()
                 guard let description = description as? String else {
                     preconditionFailure("The description selector gave no string.")
                 }

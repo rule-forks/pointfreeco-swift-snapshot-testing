@@ -70,7 +70,7 @@
                     viewController: viewController
                 )
                 defer { dispose() }
-                let description = viewController.perform(Selector(("_printHierarchy"))).retain().takeUnretainedValue()
+                let description = unsafe viewController.perform(Selector(("_printHierarchy"))).retain().takeUnretainedValue()
                 guard let description = description as? String else {
                     preconditionFailure("The description selector gave no string.")
                 }
@@ -102,7 +102,7 @@
                     viewController: viewController
                 )
                 defer { dispose() }
-                let description = viewController.view.perform(Selector(("recursiveDescription"))).retain().takeUnretainedValue()
+                let description = unsafe viewController.view.perform(Selector(("recursiveDescription"))).retain().takeUnretainedValue()
                 guard let description = description as? String else {
                     preconditionFailure("The description selector gave no string.")
                 }

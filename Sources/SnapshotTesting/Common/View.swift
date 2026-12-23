@@ -907,8 +907,8 @@
                     return nil
                 }
 
-                let shared = UIApplication.perform(sharedSelector)
-                return shared?.takeUnretainedValue() as? UIApplication
+                let shared = unsafe UIApplication.perform(sharedSelector)
+                return unsafe shared?.takeUnretainedValue() as? UIApplication
             }
         }
 
