@@ -33,19 +33,6 @@
         }
     }
 
-    extension Snapshotting where Value == NSImage, Format == NSImage {
-        public static var image: Snapshotting {
-            return .image()
-        }
-
-        public static func image(precision: Float = 1, perceptualPrecision: Float = 1) -> Snapshotting {
-            return .init(
-                pathExtension: "png",
-                diffing: .image(precision: precision, perceptualPrecision: perceptualPrecision)
-            )
-        }
-    }
-
     private func NSImagePNGRepresentation(_ image: NSImage) -> Data? {
         guard let cgImage = unsafe image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             return nil
@@ -61,7 +48,9 @@
         precision: Float,
         perceptualPrecision: Float
     )
+
         -> String?
+
     {
         guard let oldCgImage = unsafe old.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
             return "Reference image could not be loaded."
