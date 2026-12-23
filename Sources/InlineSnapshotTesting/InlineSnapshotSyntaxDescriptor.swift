@@ -177,7 +177,6 @@ public import Synchronization
 #endif
 
 public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
-
     public var deprecatedTrailingClosureLabels: [String]
 
     public var trailingClosureLabel: String
@@ -193,7 +192,9 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
         self.trailingClosureLabel = trailingClosureLabel
         self.trailingClosureOffset = trailingClosureOffset
     }
+}
 
+extension InlineSnapshotSyntaxDescriptor {
     #if canImport(SwiftSyntax509)
         public func fail(
             _ message: @autoclosure () -> String = "",
@@ -222,7 +223,6 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                 column: column
             )
         }
-
         fileprivate func contains(_ label: String) -> Bool {
             self.trailingClosureLabel == label || self.deprecatedTrailingClosureLabels.contains(label)
         }

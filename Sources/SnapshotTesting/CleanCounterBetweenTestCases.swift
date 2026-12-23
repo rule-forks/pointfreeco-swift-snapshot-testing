@@ -497,7 +497,9 @@ func sanitizePathComponent(_ string: String) -> String {
     }
 #endif
 
-private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
+private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {}
+
+extension CleanCounterBetweenTestCases {
     private static let registered = Atomic(false)
 
     static func registerIfNeeded() {
@@ -516,26 +518,10 @@ private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
     }
 }
 
-enum File {
+enum File {}
+
+extension File {
     @TaskLocal static var counter = Counter()
-
-    final class Counter: Sendable {
-        // SAFETY: assertions count synchronously, from whichever thread a test runs on.
-        private let counts = Mutex<[String: Int]>([:])
-
-        init() {}
-
-        func next(for key: String) -> Int {
-            counts.withLock { counts in
-                counts[key, default: 0] += 1
-                return counts[key]!
-            }
-        }
-
-        func reset() {
-            counts.withLock { $0.removeAll() }
-        }
-    }
 }
 
 #if canImport(Testing) && compiler(>=6.2)

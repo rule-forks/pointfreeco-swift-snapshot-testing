@@ -1,16 +1,7 @@
 public import Foundation
 
 open class PropertyListDecoder {
-
     open var userInfo: [CodingUserInfoKey: Any] = [:]
-
-    fileprivate struct _Options {
-        let userInfo: [CodingUserInfoKey: Any]
-    }
-
-    fileprivate var options: _Options {
-        return _Options(userInfo: userInfo)
-    }
 
     public init() {}
 
@@ -43,6 +34,12 @@ open class PropertyListDecoder {
 
         return try decode(type, fromTopLevel: topLevel)
     }
+}
+
+extension PropertyListDecoder {
+    fileprivate var options: _Options {
+        return _Options(userInfo: userInfo)
+    }
 
     internal func decode<T: Decodable>(_ type: T.Type, fromTopLevel container: Any) throws -> T {
         let decoder = _PlistDecoder(referencing: container, options: self.options)
@@ -57,6 +54,12 @@ open class PropertyListDecoder {
         }
 
         return value
+    }
+}
+
+extension PropertyListDecoder {
+    fileprivate struct _Options {
+        let userInfo: [CodingUserInfoKey: Any]
     }
 }
 
