@@ -203,16 +203,17 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
             column: UInt
         ) {
             var trailingClosureLine: Int?
-            if let testSource = try? testSource(file: File(path: filePath)) {
+            do {
+                let loaded = try testSource(file: File(path: filePath))
                 let visitor = SnapshotVisitor(
                     functionCallLine: Int(line),
                     functionCallColumn: Int(column),
-                    sourceLocationConverter: testSource.sourceLocationConverter,
+                    sourceLocationConverter: loaded.sourceLocationConverter,
                     syntaxDescriptor: self
                 )
-                visitor.walk(testSource.sourceFile)
+                visitor.walk(loaded.sourceFile)
                 trailingClosureLine = visitor.trailingClosureLine
-            }
+            } catch {}
             recordIssue(
                 message(),
                 fileID: fileID,
@@ -269,8 +270,10 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
             defer { inlineSnapshotState.removeAll() }
             for (file, snapshots) in inlineSnapshotState {
                 let line = snapshots.first?.line ?? 1
-                guard let testSource = try? testSource(file: file)
-                else {
+                let loaded: TestSource
+                do {
+                    loaded = try testSource(file: file)
+                } catch {
                     fatalError("Couldn't load snapshot from disk", file: file.path, line: line)
                 }
                 let snapshotRewriter = SnapshotRewriter(
@@ -280,11 +283,11 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
                             ? $0.line < $1.line
                             : $0.syntaxDescriptor.trailingClosureOffset < $1.syntaxDescriptor.trailingClosureOffset
                     },
-                    sourceLocationConverter: testSource.sourceLocationConverter
+                    sourceLocationConverter: loaded.sourceLocationConverter
                 )
-                let updatedSource = snapshotRewriter.visit(testSource.sourceFile).description
+                let updatedSource = snapshotRewriter.visit(loaded.sourceFile).description
                 do {
-                    if testSource.source != updatedSource {
+                    if loaded.source != updatedSource {
                         try updatedSource.write(toFile: "\(file.path)", atomically: true, encoding: .utf8)
                     }
                 } catch {

@@ -36,28 +36,26 @@ extension String {
         let multilineLiteralAndNumberSign = ##"""
             """#
             """##
-        let patterns = [
-            try? NSRegularExpression(pattern: #"\\u\{[a-fA-f0-9]{1,8}\}"#, options: .init()),
-            try? NSRegularExpression(pattern: #"\0"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\\"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\t"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\n"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\r"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\""#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(pattern: #"\'"#, options: .ignoreMetacharacters),
-            try? NSRegularExpression(
-                pattern: multilineLiteralAndNumberSign,
-                options: .ignoreMetacharacters
-            ),
+        let patterns: [(String, NSRegularExpression.Options)] = [
+            (#"\\u\{[a-fA-f0-9]{1,8}\}"#, []),
+            (#"\0"#, .ignoreMetacharacters),
+            (#"\\"#, .ignoreMetacharacters),
+            (#"\t"#, .ignoreMetacharacters),
+            (#"\n"#, .ignoreMetacharacters),
+            (#"\r"#, .ignoreMetacharacters),
+            (#"\""#, .ignoreMetacharacters),
+            (#"\'"#, .ignoreMetacharacters),
+            (multilineLiteralAndNumberSign, .ignoreMetacharacters),
         ]
-        let matches = patterns.compactMap {
-            $0?.firstMatch(
-                in: self,
-                options: .init(),
-                range: NSRange(location: 0, length: self.count)
-            )
+        return patterns.contains { pattern, options in
+            do {
+                let expression = try NSRegularExpression(pattern: pattern, options: options)
+                let range = NSRange(location: 0, length: self.count)
+                return expression.firstMatch(in: self, options: .init(), range: range) != nil
+            } catch {
+                return false
+            }
         }
-        return matches.count > 0
     }
 
     func numberOfNumberSignsNeeded() -> Int {
