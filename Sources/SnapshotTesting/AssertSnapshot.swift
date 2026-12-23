@@ -1,4 +1,5 @@
 public import Foundation
+internal import Synchronization
 // swift-linter:disable:next xctest import
 // REASON: Point-Free's API takes XCTest's types (XCTAttachment, XCTestCase, XCTWaiter); the fork keeps that API.
 public import XCTest
@@ -501,23 +502,21 @@ private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
 enum File {
     @TaskLocal static var counter = Counter()
 
-    final class Counter: @unchecked Sendable {
-        private var counts: [String: Int] = [:]
-        private let lock = NSLock()
+    final class Counter: Sendable {
+        // SAFETY: assertions count synchronously, from whichever thread a test runs on.
+        private let counts = Mutex<[String: Int]>([:])
 
         init() {}
 
         func next(for key: String) -> Int {
-            lock.lock()
-            defer { lock.unlock() }
-            counts[key, default: 0] += 1
-            return counts[key]!
+            counts.withLock { counts in
+                counts[key, default: 0] += 1
+                return counts[key]!
+            }
         }
 
         func reset() {
-            lock.lock()
-            defer { lock.unlock() }
-            counts.removeAll()
+            counts.withLock { $0.removeAll() }
         }
     }
 }

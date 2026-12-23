@@ -1,4 +1,5 @@
 public import Foundation
+internal import Synchronization
 
 #if canImport(SwiftSyntax509)
     @_spi(Internals) public import SnapshotTesting
@@ -675,11 +676,11 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
 #endif
 
 @_spi(Internals)
-public final class LockIsolated<Value>: @unchecked Sendable {
-    private var _value: Value
-    private let lock = NSLock()
+public final class LockIsolated<Value>: Sendable {
+    // SAFETY: parallel tests record their inline snapshots synchronously, from any thread.
+    private let state: Mutex<Value>
     init(_ value: @autoclosure @Sendable () throws -> Value) rethrows {
-        self._value = try value()
+        self.state = Mutex(try value())
     }
 }
 
@@ -692,10 +693,6 @@ extension LockIsolated {
     public func withLock<T: Sendable>(
         _ operation: @Sendable (inout Value) throws -> T
     ) rethrows -> T {
-        lock.lock()
-        defer { lock.unlock() }
-        var value = _value
-        defer { _value = value }
-        return try operation(&value)
+        try state.withLock { try operation(&$0) }
     }
 }
