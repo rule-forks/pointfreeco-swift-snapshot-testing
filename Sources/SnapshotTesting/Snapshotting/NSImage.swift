@@ -10,25 +10,26 @@
         public static func image(precision: Float = 1, perceptualPrecision: Float = 1) -> Diffing {
             return .diff(
                 toData: { NSImagePNGRepresentation($0)! },
-                fromData: { NSImage(data: $0)! }
-            ) { old, new in
-                guard
-                    let message = compare(
-                        old,
-                        new,
-                        precision: precision,
-                        perceptualPrecision: perceptualPrecision
+                fromData: { NSImage(data: $0)! },
+                diffV2: { old, new in
+                    guard
+                        let message = compare(
+                            old,
+                            new,
+                            precision: precision,
+                            perceptualPrecision: perceptualPrecision
+                        )
+                    else { return nil }
+                    let difference = SnapshotTesting.diff(old, new)
+                    let oldAttachment = DiffAttachment.data(NSImagePNGRepresentation(old)!, name: "reference.png")
+                    let newAttachment = DiffAttachment.data(NSImagePNGRepresentation(new)!, name: "failure.png")
+                    let differenceAttachment = DiffAttachment.data(NSImagePNGRepresentation(difference)!, name: "difference.png")
+                    return (
+                        message,
+                        [oldAttachment, newAttachment, differenceAttachment]
                     )
-                else { return nil }
-                let difference = SnapshotTesting.diff(old, new)
-                let oldAttachment = DiffAttachment.data(NSImagePNGRepresentation(old)!, name: "reference.png")
-                let newAttachment = DiffAttachment.data(NSImagePNGRepresentation(new)!, name: "failure.png")
-                let differenceAttachment = DiffAttachment.data(NSImagePNGRepresentation(difference)!, name: "difference.png")
-                return (
-                    message,
-                    [oldAttachment, newAttachment, differenceAttachment]
-                )
-            }
+                }
+            )
         }
     }
 
