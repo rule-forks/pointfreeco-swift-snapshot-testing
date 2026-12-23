@@ -97,16 +97,16 @@ public import Foundation
                 else {
                     recordSnapshot()
 
-                    var failure: String
-                    if syntaxDescriptor.trailingClosureLabel
-                        == InlineSnapshotSyntaxDescriptor.defaultTrailingClosureLabel
-                    {
-                        failure = "Automatically recorded a new snapshot."
-                    } else {
-                        failure = """
+                    var failure: String =
+                        if syntaxDescriptor.trailingClosureLabel
+                            == InlineSnapshotSyntaxDescriptor.defaultTrailingClosureLabel
+                        {
+                            "Automatically recorded a new snapshot."
+                        } else {
+                            """
                             Automatically recorded a new snapshot for "\(syntaxDescriptor.trailingClosureLabel)".
                             """
-                    }
+                        }
                     if let difference = snapshotting.diffing.diffV2(expected ?? "", actual ?? "")?.0 {
                         failure += " Difference: …\n\n\(difference.indenting(by: 2))"
                     }

@@ -56,12 +56,12 @@
                 scale: scale
             ).pullback { path in
                 let bounds = path.boundingBoxOfPath
-                let format: UIGraphicsImageRendererFormat
-                if #available(iOS 11.0, tvOS 11.0, *) {
-                    format = UIGraphicsImageRendererFormat.preferred()
-                } else {
-                    format = UIGraphicsImageRendererFormat.default()
-                }
+                let format: UIGraphicsImageRendererFormat =
+                    if #available(iOS 11.0, tvOS 11.0, *) {
+                        UIGraphicsImageRendererFormat.preferred()
+                    } else {
+                        UIGraphicsImageRendererFormat.default()
+                    }
                 format.scale = scale
                 return UIGraphicsImageRenderer(bounds: bounds, format: format).image { ctx in
                     let cgContext = ctx.cgContext
