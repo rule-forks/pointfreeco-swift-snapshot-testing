@@ -8,7 +8,7 @@
 
 #if !os(WASI)
     extension Snapshotting where Value == URLRequest, Format == String {
-        public static let raw = Snapshotting.raw(pretty: false)
+        public static var raw: Snapshotting { Snapshotting.raw(pretty: false) }
 
         public static func raw(pretty: Bool) -> Snapshotting {
             return SimplySnapshotting.lines.pullback { (request: URLRequest) in
@@ -46,44 +46,46 @@
             }
         }
 
-        public static let curl = SimplySnapshotting.lines.pullback { (request: URLRequest) in
+        public static var curl: Snapshotting {
+            SimplySnapshotting.lines.pullback { (request: URLRequest) in
 
-            var components = ["curl"]
+                var components = ["curl"]
 
-            let httpMethod = request.httpMethod ?? "GET"
-            switch httpMethod {
-            case "GET": break
-            case "HEAD": components.append("--head")
-            default: components.append("--request \(httpMethod)")
-            }
-
-            if let headers = request.allHTTPHeaderFields {
-                for (field, value) in headers.sorted(by: { $0.key < $1.key }) where field != "Cookie" {
-                    let escapedValue = value.replacingOccurrences(of: "\"", with: "\\\"")
-                    components.append("--header \"\(field): \(escapedValue)\"")
+                let httpMethod = request.httpMethod ?? "GET"
+                switch httpMethod {
+                case "GET": break
+                case "HEAD": components.append("--head")
+                default: components.append("--request \(httpMethod)")
                 }
+
+                if let headers = request.allHTTPHeaderFields {
+                    for (field, value) in headers.sorted(by: { $0.key < $1.key }) where field != "Cookie" {
+                        let escapedValue = value.replacingOccurrences(of: "\"", with: "\\\"")
+                        components.append("--header \"\(field): \(escapedValue)\"")
+                    }
+                }
+
+                if let httpBodyData = request.httpBody,
+                    let httpBody = String(data: httpBodyData, encoding: .utf8)
+                {
+                    var escapedBody = httpBody.replacingOccurrences(of: "\\\"", with: "\\\\\"")
+                    escapedBody = escapedBody.replacingOccurrences(of: "\"", with: "\\\"")
+
+                    components.append("--data \"\(escapedBody)\"")
+                }
+
+                if let cookie = request.allHTTPHeaderFields?["Cookie"] {
+                    let escapedValue = cookie.replacingOccurrences(of: "\"", with: "\\\"")
+                    components.append("--cookie \"\(escapedValue)\"")
+                }
+
+                guard let url = request.url?.sortingQueryItems() else {
+                    preconditionFailure("The request has no URL.")
+                }
+                components.append("\"\(url.absoluteString)\"")
+
+                return components.joined(separator: " \\\n\t")
             }
-
-            if let httpBodyData = request.httpBody,
-                let httpBody = String(data: httpBodyData, encoding: .utf8)
-            {
-                var escapedBody = httpBody.replacingOccurrences(of: "\\\"", with: "\\\\\"")
-                escapedBody = escapedBody.replacingOccurrences(of: "\"", with: "\\\"")
-
-                components.append("--data \"\(escapedBody)\"")
-            }
-
-            if let cookie = request.allHTTPHeaderFields?["Cookie"] {
-                let escapedValue = cookie.replacingOccurrences(of: "\"", with: "\\\"")
-                components.append("--cookie \"\(escapedValue)\"")
-            }
-
-            guard let url = request.url?.sortingQueryItems() else {
-                preconditionFailure("The request has no URL.")
-            }
-            components.append("\"\(url.absoluteString)\"")
-
-            return components.joined(separator: " \\\n\t")
         }
     }
 

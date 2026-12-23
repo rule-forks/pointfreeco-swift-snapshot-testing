@@ -35,7 +35,7 @@
             public func provideScope(
                 for test: Test,
                 testCase: Test.Case?,
-                performing function: @concurrent () async throws -> Void
+                performing function: @Sendable @concurrent () async throws -> Void
             ) async throws {
                 try await withSnapshotTesting(
                     record: configuration.record,

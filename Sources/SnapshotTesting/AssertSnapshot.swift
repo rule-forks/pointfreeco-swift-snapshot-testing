@@ -46,7 +46,12 @@ public var _diffTool: SnapshotTestingConfiguration.DiffTool {
 }
 
 @_spi(Internals)
-public var __diffTool: SnapshotTestingConfiguration.DiffTool = .default
+public var __diffTool: SnapshotTestingConfiguration.DiffTool {
+    get { diffToolStorage.withLock { $0 } }
+    set { diffToolStorage.withLock { $0 = newValue } }
+}
+
+private let diffToolStorage = Mutex<SnapshotTestingConfiguration.DiffTool>(.default)
 
 @available(
     *,
@@ -78,14 +83,21 @@ public var _record: SnapshotTestingConfiguration.Record {
 }
 
 @_spi(Internals)
-public var __record: SnapshotTestingConfiguration.Record = {
+public var __record: SnapshotTestingConfiguration.Record {
+    get { recordStorage.withLock { $0 } }
+    set { recordStorage.withLock { $0 = newValue } }
+}
+
+private let recordStorage = Mutex<SnapshotTestingConfiguration.Record>(recordFromEnvironment())
+
+private func recordFromEnvironment() -> SnapshotTestingConfiguration.Record {
     if let value = ProcessInfo.processInfo.environment["SNAPSHOT_TESTING_RECORD"],
         let record = SnapshotTestingConfiguration.Record(rawValue: value)
     {
         return record
     }
     return .missing
-}()
+}
 
 public func assertSnapshot<Value, Format>(
     of value: @autoclosure () throws -> Value,
@@ -184,7 +196,7 @@ public func verifySnapshot<Value, Format>(
     snapshotDirectory: String? = nil,
     timeout: TimeInterval = 5,
     fileID: StaticString = #fileID,
-    file filePath: StaticString = #file,
+    file filePath: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line,
     column: UInt = #column
@@ -480,11 +492,14 @@ func sanitizePathComponent(_ string: String) -> String {
 #endif
 
 private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
-    private static var registered = false
+    private static let registered = Mutex(false)
 
     static func registerIfNeeded() {
-        guard !registered else { return }
-        defer { registered = true }
+        let wasRegistered = registered.withLock { registered in
+            defer { registered = true }
+            return registered
+        }
+        guard !wasRegistered else { return }
         if Thread.isMainThread {
             XCTestObservationCenter.shared.addTestObserver(CleanCounterBetweenTestCases())
         } else {

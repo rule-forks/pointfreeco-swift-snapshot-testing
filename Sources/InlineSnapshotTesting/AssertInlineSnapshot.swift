@@ -176,7 +176,7 @@ internal import Synchronization
     }
 #endif
 
-public struct InlineSnapshotSyntaxDescriptor: Hashable {
+public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
 
     public var deprecatedTrailingClosureLabels: [String]
 
@@ -235,11 +235,11 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
         }
     }()
 
-    @_spi(Internals) public struct File: Hashable {
+    @_spi(Internals) public struct File: Hashable, Sendable {
         public let path: StaticString
     }
 
-    @_spi(Internals) public struct InlineSnapshot: Hashable {
+    @_spi(Internals) public struct InlineSnapshot: Hashable, Sendable {
         public var expected: String?
         public var actual: String?
         public var wasRecording: Bool
@@ -250,19 +250,19 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
     }
 
     @_spi(Internals)
-    public var inlineSnapshotState: LockIsolated<[File: [InlineSnapshot]]> = LockIsolated([:])
+    public let inlineSnapshotState: LockIsolated<[File: [InlineSnapshot]]> = LockIsolated([:])
 
-    private struct TestSource {
+    private struct TestSource: Sendable {
         let source: String
         let sourceFile: SourceFileSyntax
         let sourceLocationConverter: SourceLocationConverter
     }
 
     private func testSource(file: File) throws -> TestSource {
-        guard let testSource = testSourceCache[file]
+        guard let testSource = testSourceCache.withLock({ $0[file] })
         else {
             let filePath = "\(file.path)"
-            let source = try String(contentsOfFile: filePath)
+            let source = try String(contentsOfFile: filePath, encoding: .utf8)
             let sourceFile = Parser.parse(source: source)
             let sourceLocationConverter = SourceLocationConverter(fileName: filePath, tree: sourceFile)
             let testSource = TestSource(
@@ -270,13 +270,13 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
                 sourceFile: sourceFile,
                 sourceLocationConverter: sourceLocationConverter
             )
-            testSourceCache[file] = testSource
+            testSourceCache.withLock { $0[file] = testSource }
             return testSource
         }
         return testSource
     }
 
-    private var testSourceCache: [File: TestSource] = [:]
+    private let testSourceCache: LockIsolated<[File: TestSource]> = LockIsolated([:])
 
     private func writeInlineSnapshots() {
         inlineSnapshotState.withLock { inlineSnapshotState in

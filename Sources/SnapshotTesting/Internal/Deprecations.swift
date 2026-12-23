@@ -1,4 +1,5 @@
 public import Foundation
+import Synchronization
 // swift-linter:disable:next xctest import
 // REASON: Point-Free's API takes XCTest's types (XCTAttachment, XCTestCase, XCTWaiter); the fork keeps that API.
 public import XCTest
@@ -109,7 +110,7 @@ public func verifySnapshot<Value, Format>(
     snapshotDirectory: String? = nil,
     timeout: TimeInterval = 5,
     fileID: StaticString = #fileID,
-    file filePath: StaticString = #file,
+    file filePath: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line,
     column: UInt = #column
@@ -238,7 +239,7 @@ public func _verifyInlineSnapshot<Value>(
             let fileName = "\(filePath)"
             let sourceCodeFilePath = URL(fileURLWithPath: fileName, isDirectory: false)
             let sourceCode = try String(contentsOf: sourceCodeFilePath)
-            var newRecordings = recordings
+            var newRecordings = recordings.withLock { $0 }
 
             let modifiedSource = try writeInlineSnapshot(
                 &newRecordings,
@@ -254,10 +255,10 @@ public func _verifyInlineSnapshot<Value>(
                 .data(using: String.Encoding.utf8)?
                 .write(to: sourceCodeFilePath)
 
-            guard newRecordings != recordings else {
+            guard newRecordings != recordings.withLock({ $0 }) else {
                 return nil
             }
-            recordings = newRecordings
+            recordings.withLock { [newRecordings] recorded in recorded = newRecordings }
             return """
                 No reference was found inline. Automatically recorded snapshot.
 
@@ -294,7 +295,7 @@ private struct Context {
     let sourceCode: String
     let diffable: String
     // swift-linter:disable:next raw concept
-    // REASON: `#file`'s text, the key of the recordings in Point-Free's deprecated inline snapshot writer.
+    // REASON: `#filePath`'s text, the key of the recordings in Point-Free's deprecated inline snapshot writer.
     let fileName: String
     let lineIndex: Int
 }
@@ -427,7 +428,7 @@ private let multiLineStringLiteralTerminator = "\"\"\""
 private let extendedOpeningStringDelimitersPattern = #"#{0,}\"\"\""#
 private let extendedClosingStringDelimitersPattern = ##"\"\"\"#{0,}"##
 
-private var recordings: Recordings = [:]
+private let recordings = Mutex<Recordings>([:])
 
 @available(*, deprecated, renamed: "assertSnapshot(of:as:named:record:timeout:file:testName:line:)")
 public func assertSnapshot<Value, Format>(
@@ -436,7 +437,7 @@ public func assertSnapshot<Value, Format>(
     named name: String? = nil,
     record recording: Bool? = nil,
     timeout: TimeInterval = 5,
-    file: StaticString = #file,
+    file: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line
 ) {
@@ -462,7 +463,7 @@ public func assertSnapshots<Value, Format>(
     as strategies: [String: Snapshotting<Value, Format>],
     record recording: Bool? = nil,
     timeout: TimeInterval = 5,
-    file: StaticString = #file,
+    file: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line
 ) {
@@ -487,7 +488,7 @@ public func assertSnapshots<Value, Format>(
     as strategies: [Snapshotting<Value, Format>],
     record recording: Bool? = nil,
     timeout: TimeInterval = 5,
-    file: StaticString = #file,
+    file: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line
 ) {
@@ -514,7 +515,7 @@ public func verifySnapshot<Value, Format>(
     record recording: Bool? = nil,
     snapshotDirectory: String? = nil,
     timeout: TimeInterval = 5,
-    file: StaticString = #file,
+    file: StaticString = #filePath,
     testName: String = #function,
     line: UInt = #line
 ) -> String? {

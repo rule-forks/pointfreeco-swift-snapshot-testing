@@ -1013,7 +1013,7 @@ extension _PlistDecoder {
 }
 
 private let _plistNull = "$null"
-private let _plistNullNSString = NSString(string: _plistNull)
+private var _plistNullNSString: NSString { NSString(string: _plistNull) }
 
 private struct _PlistKey: CodingKey {
     public var stringValue: String

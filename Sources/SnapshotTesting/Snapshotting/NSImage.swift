@@ -5,7 +5,7 @@
     import XCTest
 
     extension Diffing where Value == NSImage {
-        public static let image = Diffing.image()
+        public static var image: Diffing { Diffing.image() }
 
         public static func image(precision: Float = 1, perceptualPrecision: Float = 1) -> Diffing {
             return .diff(

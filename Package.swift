@@ -32,7 +32,8 @@ let package = Package(
             exclude: [
                 "__Fixtures__",
                 "__Snapshots__",
-            ]
+            ],
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
             name: "InlineSnapshotTesting",
@@ -48,7 +49,8 @@ let package = Package(
             name: "InlineSnapshotTestingTests",
             dependencies: [
                 .target(name: "InlineSnapshotTesting")
-            ]
+            ],
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .target(
             name: "SnapshotTestingCustomDump",
@@ -58,7 +60,7 @@ let package = Package(
             ]
         ),
     ],
-    swiftLanguageModes: [.v5]
+    swiftLanguageModes: [.v6]
 )
 
 for target in package.targets where ![.system, .binary, .plugin, .macro, .test].contains(target.type) {
