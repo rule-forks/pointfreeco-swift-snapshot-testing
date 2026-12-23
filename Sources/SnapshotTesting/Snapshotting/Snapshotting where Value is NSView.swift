@@ -24,12 +24,24 @@
                 return view.snapshot
                     ?? Async { callback in
                         addImagesForRenderedViews(view).sequence().run { views in
-                            guard let bitmapRep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
-                                preconditionFailure("The view gave no bitmap to cache its display in.")
+                            // SAFETY: AppKit runs views on the main thread only, and assumeIsolated runs its block
+                            // before it returns, so nothing else touches the image while the block writes it.
+                            nonisolated(unsafe) var rendered: NSImage?
+
+                            // swift-linter:disable:next isolation assumption
+                            // REASON: the strategy renders an AppKit view, which is already only valid on the main thread.
+                            MainActor.assumeIsolated {
+                                guard let bitmapRep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+                                    preconditionFailure("The view gave no bitmap to cache its display in.")
+                                }
+                                view.cacheDisplay(in: view.bounds, to: bitmapRep)
+                                let image = NSImage(size: view.bounds.size)
+                                image.addRepresentation(bitmapRep)
+                                unsafe rendered = image
                             }
-                            view.cacheDisplay(in: view.bounds, to: bitmapRep)
-                            let image = NSImage(size: view.bounds.size)
-                            image.addRepresentation(bitmapRep)
+                            guard let image = unsafe rendered else {
+                                preconditionFailure("The view was not rendered.")
+                            }
                             callback(image)
                             views.forEach { $0.removeFromSuperview() }
                             view.frame.size = initialSize
