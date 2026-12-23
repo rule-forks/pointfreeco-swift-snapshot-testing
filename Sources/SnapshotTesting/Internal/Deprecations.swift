@@ -1,4 +1,3 @@
-public import Foundation
 import Synchronization
 // swift-linter:disable:next xctest import
 // REASON: Point-Free's API takes XCTest's types (XCTAttachment, XCTestCase, XCTWaiter); the fork keeps that API.
