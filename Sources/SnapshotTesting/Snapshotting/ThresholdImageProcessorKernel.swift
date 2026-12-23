@@ -9,12 +9,12 @@
             perceptualPrecision: Float = 1,
             scale: CGFloat? = nil
         ) -> Diffing {
-            let imageScale: CGFloat
-            if let scale, scale != 0.0 {
-                imageScale = scale
-            } else {
-                imageScale = UIScreen.main.scale
-            }
+            let imageScale: CGFloat =
+                if let scale, scale != 0.0 {
+                    scale
+                } else {
+                    UIScreen.main.scale
+                }
             let toData: (UIImage) -> Data = { $0.pngData() ?? emptyImage().pngData() ?? Data() }
             return .diff(
                 toData: toData,
@@ -23,29 +23,30 @@
                         preconditionFailure("The reference data is not an image.")
                     }
                     return image
-                }
-            ) { old, new in
-                guard
-                    let message = compare(
-                        old,
-                        new,
-                        precision: precision,
-                        perceptualPrecision: perceptualPrecision
+                },
+                diffV2: { old, new in
+                    guard
+                        let message = compare(
+                            old,
+                            new,
+                            precision: precision,
+                            perceptualPrecision: perceptualPrecision
+                        )
+                    else { return nil }
+                    let difference = SnapshotTesting.diff(old, new)
+                    let isEmptyImage = new.size == .zero
+                    let referenceAttachment = DiffAttachment.data(toData(old), name: "reference.png")
+                    let failureAttachment = DiffAttachment.data(
+                        toData(isEmptyImage ? emptyImage() : new),
+                        name: "failure.png"
                     )
-                else { return nil }
-                let difference = SnapshotTesting.diff(old, new)
-                let isEmptyImage = new.size == .zero
-                let referenceAttachment = DiffAttachment.data(toData(old), name: "reference.png")
-                let failureAttachment = DiffAttachment.data(
-                    toData(isEmptyImage ? emptyImage() : new),
-                    name: "failure.png"
-                )
-                let differenceAttachment = DiffAttachment.data(toData(difference), name: "difference.png")
-                return (
-                    message,
-                    [referenceAttachment, failureAttachment, differenceAttachment]
-                )
-            }
+                    let differenceAttachment = DiffAttachment.data(toData(difference), name: "difference.png")
+                    return (
+                        message,
+                        [referenceAttachment, failureAttachment, differenceAttachment]
+                    )
+                }
+            )
         }
 
         private static func emptyImage() -> UIImage {
@@ -55,7 +56,7 @@
                 "Error: No image could be generated for this view as its size was zero. Please set an explicit size in the test."
             label.textAlignment = .center
             label.numberOfLines = 3
-            return label.asImage()
+            return UIImage.from(label)
         }
     }
 
@@ -408,7 +409,7 @@
     @available(iOS 10.0, tvOS 10.0, macOS 10.13, *)
     final class ThresholdImageProcessorKernel: CIImageProcessorKernel {
 
-        override class func process(
+        override static func process(
             with inputs: [any CIImageProcessorInput]?,
             arguments: [String: Any]?,
             output: any CIImageProcessorOutput
