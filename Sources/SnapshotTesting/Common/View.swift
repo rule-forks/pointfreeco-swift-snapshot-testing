@@ -948,7 +948,7 @@
                     #endif
                     return Async(value: image)
                 } else {
-                    fatalError("Taking SKView snapshots requires macOS 10.11 or greater")
+                    skViewSnapshotsUnavailable()
                 }
             }
             #if os(iOS) || os(macOS)
@@ -972,9 +972,9 @@
                                 }
                             } else {
                                 #if os(iOS)
-                                    fatalError("Taking WKWebView snapshots requires iOS 11.0 or greater")
+                                    webViewSnapshotsRequire("iOS 11.0")
                                 #elseif os(macOS)
-                                    fatalError("Taking WKWebView snapshots requires macOS 10.13 or greater")
+                                    webViewSnapshotsRequire("macOS 10.13")
                                 #endif
                             }
                         }
@@ -1039,7 +1039,7 @@
             let window: UIWindow
             if drawHierarchyInKeyWindow {
                 guard let keyWindow = getKeyWindow() else {
-                    fatalError("'drawHierarchyInKeyWindow' requires tests to be run in a host application")
+                    keyWindowMissing()
                 }
                 window = keyWindow
                 window.frame.size = size
@@ -1205,6 +1205,7 @@
                 self.isHidden = false
             }
 
+            @available(*, unavailable)
             required init?(coder aDecoder: NSCoder) {
                 fatalError("init(coder:) has not been implemented")
             }
@@ -1249,4 +1250,26 @@ extension Array {
             }
         }
     }
+}
+
+private func skViewSnapshotsUnavailable(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("Taking SKView snapshots requires macOS 10.11 or greater", file: file, line: line)
+}
+
+private func webViewSnapshotsRequire(
+    _ system: String,
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("Taking WKWebView snapshots requires \(system) or greater", file: file, line: line)
+}
+
+private func keyWindowMissing(
+    file: StaticString = #file,
+    line: UInt = #line
+) -> Never {
+    fatalError("'drawHierarchyInKeyWindow' requires tests to be run in a host application", file: file, line: line)
 }

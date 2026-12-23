@@ -51,6 +51,7 @@ public var __diffTool: SnapshotTestingConfiguration.DiffTool {
     set { diffToolStorage.withLock { $0 = newValue } }
 }
 
+// SAFETY: synchronous assertions read and set this from any thread, so no actor; it holds a closure, no atomic form.
 private let diffToolStorage = Mutex<SnapshotTestingConfiguration.DiffTool>(.default)
 
 @available(
@@ -88,6 +89,7 @@ public var __record: SnapshotTestingConfiguration.Record {
     set { recordStorage.withLock { $0 = newValue } }
 }
 
+// SAFETY: synchronous assertions read and set this from any thread, so no actor; the public value has no atomic form.
 private let recordStorage = Mutex<SnapshotTestingConfiguration.Record>(recordFromEnvironment())
 
 private func recordFromEnvironment() -> SnapshotTestingConfiguration.Record {
@@ -496,14 +498,10 @@ func sanitizePathComponent(_ string: String) -> String {
 #endif
 
 private class CleanCounterBetweenTestCases: NSObject, XCTestObservation {
-    private static let registered = Mutex(false)
+    private static let registered = Atomic(false)
 
     static func registerIfNeeded() {
-        let wasRegistered = registered.withLock { registered in
-            defer { registered = true }
-            return registered
-        }
-        guard !wasRegistered else { return }
+        guard !registered.exchange(true, ordering: .relaxed) else { return }
         if Thread.isMainThread {
             XCTestObservationCenter.shared.addTestObserver(CleanCounterBetweenTestCases())
         } else {

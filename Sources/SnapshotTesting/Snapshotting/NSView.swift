@@ -19,7 +19,7 @@
                 let initialSize = view.frame.size
                 if let size { view.frame.size = size }
                 guard view.frame.width > 0, view.frame.height > 0 else {
-                    fatalError("View not renderable to image at size \(view.frame.size)")
+                    viewNotRenderable(size: view.frame.size)
                 }
                 return view.snapshot
                     ?? Async { callback in
@@ -49,5 +49,13 @@
                 return purgePointers(description)
             }
         }
+    }
+
+    private func viewNotRenderable(
+        size: CGSize,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) -> Never {
+        fatalError("View not renderable to image at size \(size)", file: file, line: line)
     }
 #endif
