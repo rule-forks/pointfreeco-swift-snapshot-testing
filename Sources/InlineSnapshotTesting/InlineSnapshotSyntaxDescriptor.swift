@@ -235,20 +235,6 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
         }
     }()
 
-    @_spi(Internals) public struct File: Hashable, Sendable {
-        public let path: StaticString
-    }
-
-    @_spi(Internals) public struct InlineSnapshot: Hashable, Sendable {
-        public var expected: String?
-        public var actual: String?
-        public var wasRecording: Bool
-        public var syntaxDescriptor: InlineSnapshotSyntaxDescriptor
-        public var function: String
-        public var line: UInt
-        public var column: UInt
-    }
-
     @_spi(Internals)
     public let inlineSnapshotState: LockIsolated<[File: [InlineSnapshot]]> = LockIsolated([:])
 
@@ -664,24 +650,6 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
     }
 #endif
 
-@_spi(Internals)
-public final class LockIsolated<Value>: Sendable {
-    // SAFETY: parallel tests record their inline snapshots synchronously, from any thread.
-    private let state: Mutex<Value>
-    init(_ value: @autoclosure @Sendable () throws -> Value) rethrows {
-        self.state = Mutex(try value())
-    }
-}
-
 extension InlineSnapshotSyntaxDescriptor {
     public static let defaultTrailingClosureLabel = "matches"
-}
-
-extension LockIsolated {
-    @_spi(Internals)
-    public func withLock<T: Sendable>(
-        _ operation: @Sendable (inout Value) throws -> T
-    ) rethrows -> T {
-        try state.withLock { try operation(&$0) }
-    }
 }

@@ -74,12 +74,6 @@ public struct Diffing<Value> {
     }
 }
 
-public enum DiffAttachment {
-    @available(*, deprecated)
-    case xcTest(XCTAttachment)
-    case data(Data, name: String)
-}
-
 extension Diffing {
 
     public static func diff(
