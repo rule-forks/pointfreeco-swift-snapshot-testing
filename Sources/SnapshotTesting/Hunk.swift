@@ -1,4 +1,3 @@
-
 struct Hunk {
     let fstIdx: Int
     let fstLen: Int
