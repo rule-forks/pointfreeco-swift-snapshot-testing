@@ -503,6 +503,7 @@ enum File {
 
     final class Counter: @unchecked Sendable {
         private var counts: [String: Int] = [:]
+        // SAFETY: a synchronous assertion takes the next number, so no actor; a count per key has no atomic form.
         private let lock = NSLock()
 
         init() {}

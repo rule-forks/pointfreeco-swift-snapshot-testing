@@ -666,6 +666,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
 @_spi(Internals)
 public final class LockIsolated<Value>: @unchecked Sendable {
     private var _value: Value
+    // SAFETY: assertions read and write this synchronously from any thread, so no actor; values are not single words.
     private let lock = NSLock()
     init(_ value: @autoclosure @Sendable () throws -> Value) rethrows {
         self._value = try value()
