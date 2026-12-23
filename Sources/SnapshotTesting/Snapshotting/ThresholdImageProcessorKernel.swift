@@ -303,7 +303,7 @@
 
         if ThresholdImageProcessorKernel.isSupported {
             guard
-                let thresholdOutputImage = try? deltaOutputImage.applyingThreshold(deltaThreshold),
+                let thresholdOutputImage = deltaOutputImage.applyingThreshold(deltaThreshold),
                 let averagePixel = thresholdOutputImage.applyingAreaAverage().renderSingleValue(in: context)
             else {
                 return "Newly-taken snapshot's data could not be processed."
@@ -355,12 +355,16 @@
             applyingFilter("CILabDeltaE", parameters: ["inputImage2": other])
         }
 
-        func applyingThreshold(_ threshold: Float) throws -> CIImage {
-            try ThresholdImageProcessorKernel.apply(
-                withExtent: extent,
-                inputs: [self],
-                arguments: [ThresholdImageProcessorKernel.inputThresholdKey: threshold]
-            )
+        func applyingThreshold(_ threshold: Float) -> CIImage? {
+            do {
+                return try ThresholdImageProcessorKernel.apply(
+                    withExtent: extent,
+                    inputs: [self],
+                    arguments: [ThresholdImageProcessorKernel.inputThresholdKey: threshold]
+                )
+            } catch {
+                return nil
+            }
         }
 
         func applyingAreaAverage() -> CIImage {
@@ -378,31 +382,32 @@
         }
 
         func render(in context: CIContext, format: CIFormat = CIFormat.Rh) -> vImage_Buffer? {
-            guard
-                var buffer16 = unsafe try? vImage_Buffer(
+            do {
+                var buffer16 = try unsafe vImage_Buffer(
                     width: Int(extent.width),
                     height: Int(extent.height),
                     bitsPerPixel: 16
                 )
-            else { return nil }
-            defer { unsafe buffer16.free() }
-            unsafe context.render(
-                self,
-                toBitmap: buffer16.data,
-                rowBytes: buffer16.rowBytes,
-                bounds: extent,
-                format: format,
-                colorSpace: nil
-            )
-            guard
-                var buffer32 = unsafe try? vImage_Buffer(
+                defer { unsafe buffer16.free() }
+                unsafe context.render(
+                    self,
+                    toBitmap: buffer16.data,
+                    rowBytes: buffer16.rowBytes,
+                    bounds: extent,
+                    format: format,
+                    colorSpace: nil
+                )
+                var buffer32 = try unsafe vImage_Buffer(
                     width: Int(buffer16.width),
                     height: Int(buffer16.height),
                     bitsPerPixel: 32
-                ),
-                unsafe vImageConvert_Planar16FtoPlanarF(&buffer16, &buffer32, 0) == kvImageNoError
-            else { return nil }
-            return unsafe buffer32
+                )
+                guard unsafe vImageConvert_Planar16FtoPlanarF(&buffer16, &buffer32, 0) == kvImageNoError
+                else { return nil }
+                return unsafe buffer32
+            } catch {
+                return nil
+            }
         }
     }
 

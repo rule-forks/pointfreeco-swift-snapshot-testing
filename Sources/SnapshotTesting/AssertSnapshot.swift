@@ -146,20 +146,22 @@ public func assertSnapshots<Value, Format>(
     line: UInt = #line,
     column: UInt = #column
 ) {
-    try? strategies.forEach { name, strategy in
-        assertSnapshot(
-            of: try value(),
-            as: strategy,
-            named: name,
-            record: record,
-            timeout: timeout,
-            fileID: fileID,
-            file: filePath,
-            testName: testName,
-            line: line,
-            column: column
-        )
-    }
+    do {
+        try strategies.forEach { name, strategy in
+            assertSnapshot(
+                of: try value(),
+                as: strategy,
+                named: name,
+                record: record,
+                timeout: timeout,
+                fileID: fileID,
+                file: filePath,
+                testName: testName,
+                line: line,
+                column: column
+            )
+        }
+    } catch {}
 }
 
 public func assertSnapshots<Value, Format>(
@@ -173,19 +175,21 @@ public func assertSnapshots<Value, Format>(
     line: UInt = #line,
     column: UInt = #column
 ) {
-    try? strategies.forEach { strategy in
-        assertSnapshot(
-            of: try value(),
-            as: strategy,
-            record: record,
-            timeout: timeout,
-            fileID: fileID,
-            file: filePath,
-            testName: testName,
-            line: line,
-            column: column
-        )
-    }
+    do {
+        try strategies.forEach { strategy in
+            assertSnapshot(
+                of: try value(),
+                as: strategy,
+                record: record,
+                timeout: timeout,
+                fileID: fileID,
+                file: filePath,
+                testName: testName,
+                line: line,
+                column: column
+            )
+        }
+    } catch {}
 }
 
 public func verifySnapshot<Value, Format>(
