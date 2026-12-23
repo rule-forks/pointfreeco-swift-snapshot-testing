@@ -98,16 +98,16 @@ internal import Synchronization
                 else {
                     recordSnapshot()
 
-                    var failure: String
-                    if syntaxDescriptor.trailingClosureLabel
-                        == InlineSnapshotSyntaxDescriptor.defaultTrailingClosureLabel
-                    {
-                        failure = "Automatically recorded a new snapshot."
-                    } else {
-                        failure = """
+                    var failure: String =
+                        if syntaxDescriptor.trailingClosureLabel
+                            == InlineSnapshotSyntaxDescriptor.defaultTrailingClosureLabel
+                        {
+                            "Automatically recorded a new snapshot."
+                        } else {
+                            """
                             Automatically recorded a new snapshot for "\(syntaxDescriptor.trailingClosureLabel)".
                             """
-                    }
+                        }
                     if let difference = snapshotting.diffing.diffV2(expected ?? "", actual ?? "")?.0 {
                         failure += " Difference: …\n\n\(difference.indenting(by: 2))"
                     }
@@ -224,17 +224,6 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
 
         fileprivate func contains(_ label: String) -> Bool {
             self.trailingClosureLabel == label || self.deprecatedTrailingClosureLabels.contains(label)
-        }
-    #else
-        @available(*, unavailable, message: "'assertInlineSnapshot' requires 'swift-syntax' >= 509.0.0")
-        public func fail(
-            _ message: @autoclosure () -> String = "",
-            fileID: StaticString,
-            file filePath: StaticString,
-            line: UInt,
-            column: UInt
-        ) {
-            fatalError()
         }
     #endif
 }
@@ -468,7 +457,7 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
                             functionCallExpr.trailingClosure = nil
                         }
                     } else {
-                        fatalError()
+                        fatalError("No closure can take the trailing place")
                     }
 
                 case 1...:
@@ -537,11 +526,11 @@ public struct InlineSnapshotSyntaxDescriptor: Hashable {
                         }
                         functionCallExpr.additionalTrailingClosures.append(newElement)
                     } else {
-                        fatalError()
+                        fatalError("No closure to append")
                     }
 
                 default:
-                    fatalError()
+                    fatalError("The argument is not a kind a closure replaces")
                 }
             }
 
