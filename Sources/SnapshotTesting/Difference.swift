@@ -1,11 +1,4 @@
-
 struct Difference<A> {
-    enum Which {
-        case first
-        case second
-        case both
-    }
-
     let elements: [A]
     let which: Which
 }

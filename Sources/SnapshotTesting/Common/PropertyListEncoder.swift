@@ -19,19 +19,9 @@ let _plistNull = "$null"
 var _plistNullNSString: NSString { NSString(string: _plistNull) }
 
 open class PropertyListEncoder {
-
     open var outputFormat: PropertyListSerialization.PropertyListFormat = .binary
 
     open var userInfo: [CodingUserInfoKey: Any] = [:]
-
-    fileprivate struct _Options {
-        let outputFormat: PropertyListSerialization.PropertyListFormat
-        let userInfo: [CodingUserInfoKey: Any]
-    }
-
-    fileprivate var options: _Options {
-        return _Options(outputFormat: outputFormat, userInfo: userInfo)
-    }
 
     public init() {}
 
@@ -80,6 +70,12 @@ open class PropertyListEncoder {
             )
         }
     }
+}
+
+extension PropertyListEncoder {
+    fileprivate var options: _Options {
+        return _Options(outputFormat: outputFormat, userInfo: userInfo)
+    }
 
     internal func encodeToTopLevelContainer<Value: Encodable>(_ value: Value) throws -> Any {
         let encoder = _PlistEncoder(options: self.options)
@@ -97,17 +93,19 @@ open class PropertyListEncoder {
     }
 }
 
-private class _PlistEncoder: Encoder {
+extension PropertyListEncoder {
+    fileprivate struct _Options {
+        let outputFormat: PropertyListSerialization.PropertyListFormat
+        let userInfo: [CodingUserInfoKey: Any]
+    }
+}
 
+private class _PlistEncoder: Encoder {
     fileprivate var storage: _PlistEncodingStorage
 
     fileprivate let options: PropertyListEncoder._Options
 
     public fileprivate(set) var codingPath: [any CodingKey]
-
-    public var userInfo: [CodingUserInfoKey: Any] {
-        return self.options.userInfo
-    }
 
     fileprivate init(options: PropertyListEncoder._Options, codingPath: [any CodingKey] = []) {
         self.options = options
@@ -117,6 +115,12 @@ private class _PlistEncoder: Encoder {
 
     fileprivate var canEncodeNewValue: Bool {
         return self.storage.count == self.codingPath.count
+    }
+}
+
+extension _PlistEncoder {
+    public var userInfo: [CodingUserInfoKey: Any] {
+        return self.options.userInfo
     }
 
     public func container<Key>(keyedBy: Key.Type) -> KeyedEncodingContainer<Key> {
