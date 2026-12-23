@@ -484,16 +484,10 @@ func sanitizePathComponent(_ string: String) -> String {
 }
 
 #if !os(Android) && !os(Linux) && !os(Windows)
-    import CoreServices
+    import UniformTypeIdentifiers
 
     func uniformTypeIdentifier(fromExtension pathExtension: String) -> String? {
-        let unmanagedString = unsafe UTTypeCreatePreferredIdentifierForTag(
-            kUTTagClassFilenameExtension as CFString,
-            pathExtension as CFString,
-            nil
-        )
-
-        return unsafe unmanagedString?.takeRetainedValue() as String?
+        UTType(filenameExtension: pathExtension)?.identifier
     }
 #endif
 
