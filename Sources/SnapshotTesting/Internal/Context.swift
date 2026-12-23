@@ -268,8 +268,12 @@ public func _verifyInlineSnapshot<Value>(
         if !attachments.isEmpty {
             #if !os(Linux) && !os(Android) && !os(Windows)
                 if ProcessInfo.processInfo.environment.keys.contains("__XCODE_BUILT_PRODUCTS_DIR_PATHS") {
+                    // SAFETY: XCTAttachment is not Sendable; runActivity runs the block on the main thread
+                    // before it returns, so nothing else touches the attachments meanwhile.
+                    nonisolated(unsafe) let attached = attachments
+
                     XCTContext.runActivity(named: "Attached Failure Diff") { activity in
-                        attachments.forEach {
+                        unsafe attached.forEach {
                             activity.add($0)
                         }
                     }

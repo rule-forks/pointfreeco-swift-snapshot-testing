@@ -308,15 +308,15 @@ public func verifySnapshot<Value, Format>(
                                 )
                             #endif
                         } else {
+                            let typeIdentifier = snapshotting.pathExtension.flatMap(
+                                uniformTypeIdentifier(fromExtension:)
+                            )
+
                             XCTContext.runActivity(named: "Attached Recorded Snapshot") { activity in
                                 if writeToDisk {
                                     let attachment = XCTAttachment(contentsOfFile: snapshotFileUrl)
                                     activity.add(attachment)
                                 } else {
-                                    let typeIdentifier = snapshotting.pathExtension.flatMap(
-                                        uniformTypeIdentifier(fromExtension:)
-                                    )
-
                                     let attachment = XCTAttachment(
                                         uniformTypeIdentifier: typeIdentifier,
                                         name: snapshotFileUrl.lastPathComponent,
@@ -415,8 +415,12 @@ public func verifySnapshot<Value, Format>(
                                 }
                             #endif
                         } else {
+                            // SAFETY: XCTAttachment is not Sendable; runActivity runs the block on the main thread
+                            // before it returns, so nothing else touches the attachments meanwhile.
+                            nonisolated(unsafe) let attached = attachments
+
                             XCTContext.runActivity(named: "Attached Failure Diff") { activity in
-                                attachments.forEach {
+                                unsafe attached.forEach {
                                     switch $0 {
                                     case .xcTest(let attachment):
                                         activity.add(attachment)
