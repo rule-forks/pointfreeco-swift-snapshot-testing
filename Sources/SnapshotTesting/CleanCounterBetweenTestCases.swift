@@ -14,6 +14,10 @@ public import XCTest
     import Testing
 #endif
 
+#if canImport(Testing) && canImport(Darwin)
+    import _Testing_Foundation
+#endif
+
 @available(
     *,
     deprecated,
