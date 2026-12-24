@@ -1,5 +1,5 @@
 public import Foundation
-#if os(Linux)
+#if os(Linux) || os(Android) || os(Windows)
     // swift-linter:disable:next xctest import
     // REASON: Point-Free's API takes XCTest's types (XCTAttachment, XCTestCase, XCTWaiter); the fork keeps that API.
     import XCTest
