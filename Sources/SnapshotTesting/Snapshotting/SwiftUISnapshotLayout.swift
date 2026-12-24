@@ -50,33 +50,24 @@
                     perceptualPrecision: perceptualPrecision,
                     scale: traits.displayScale
                 ).asyncPullback { view in
-                    var config = config
+                    // SAFETY: SwiftUI hosts views on the main thread only, and assumeIsolated runs its block before it
+                    // returns, so nothing else touches the view while the block hosts it.
+                    nonisolated(unsafe) let rootView = view
 
-                    let controller: UIViewController
+                    // swift-linter:disable:next isolation assumption
+                    // REASON: the strategy renders a SwiftUI view, which is already only valid on the main thread.
+                    let (controller, sized) = MainActor.assumeIsolated { () -> (UIViewController, ViewImageConfig) in
+                        let controller = unsafe UIHostingController(rootView: rootView)
+                        guard config.size == nil else { return (controller, config) }
 
-                    if config.size != nil {
-                        controller = UIHostingController(
-                            rootView: view
-                        )
-                    } else {
-                        let hostingController = UIHostingController(rootView: view)
-
-                        if config.safeArea == .zero {
-                            if #available(iOS 16.4, tvOS 16.4, *) {
-                                hostingController.safeAreaRegions = []
-                            } else {
-                                hostingController._disableSafeArea = true
-                            }
-                        }
-
-                        let maxSize = CGSize.zero
-                        config.size = hostingController.sizeThatFits(in: maxSize)
-
-                        controller = hostingController
+                        if config.safeArea == .zero { controller.safeAreaRegions = [] }
+                        var sized = config
+                        sized.size = controller.sizeThatFits(in: .zero)
+                        return (controller, sized)
                     }
 
                     return snapshotView(
-                        config: config,
+                        config: sized,
                         drawHierarchyInKeyWindow: drawHierarchyInKeyWindow,
                         traits: traits,
                         view: controller.view,
