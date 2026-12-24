@@ -2,7 +2,7 @@
     public import UIKit
 
     extension Diffing where Value == UIImage {
-        public static var image: Diffing { Diffing.image() }
+        public static var image: Diffing<UIImage> { Diffing.image() }
 
         public static func image(
             precision: Float = 1,

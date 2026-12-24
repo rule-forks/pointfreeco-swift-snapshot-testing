@@ -8,7 +8,7 @@
 
 #if !os(WASI)
     extension Snapshotting where Value == URLRequest, Format == String {
-        public static var raw: Snapshotting { Snapshotting.raw(pretty: false) }
+        public static var raw: Snapshotting<URLRequest, String> { Snapshotting.raw(pretty: false) }
 
         public static func raw(pretty: Bool) -> Snapshotting {
             return SimplySnapshotting.lines.pullback { (request: URLRequest) in
@@ -46,7 +46,7 @@
             }
         }
 
-        public static var curl: Snapshotting {
+        public static var curl: Snapshotting<URLRequest, String> {
             SimplySnapshotting.lines.pullback { (request: URLRequest) in
 
                 var components = ["curl"]
