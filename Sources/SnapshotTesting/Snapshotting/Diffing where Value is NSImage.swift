@@ -20,7 +20,7 @@
                             perceptualPrecision: perceptualPrecision
                         )
                     else { return nil }
-                    let difference = SnapshotTesting.diff(old, new)
+                    let difference = Self.difference(old, new)
                     let oldAttachment = DiffAttachment.data(NSImagePNGRepresentation(old)!, name: "reference.png")
                     let newAttachment = DiffAttachment.data(NSImagePNGRepresentation(new)!, name: "failure.png")
                     let differenceAttachment = DiffAttachment.data(NSImagePNGRepresentation(difference)!, name: "difference.png")
@@ -30,6 +30,22 @@
                     )
                 }
             )
+        }
+
+        private static func difference(_ old: Value, _ new: Value) -> Value {
+            let oldCiImage = unsafe CIImage(cgImage: old.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+            let newCiImage = unsafe CIImage(cgImage: new.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
+            let differenceFilter = CIFilter(name: "CIDifferenceBlendMode")!
+            differenceFilter.setValue(oldCiImage, forKey: kCIInputImageKey)
+            differenceFilter.setValue(newCiImage, forKey: kCIInputBackgroundImageKey)
+            let maxSize = CGSize(
+                width: max(old.size.width, new.size.width),
+                height: max(old.size.height, new.size.height)
+            )
+            let rep = NSCIImageRep(ciImage: differenceFilter.outputImage!)
+            let difference = NSImage(size: maxSize)
+            difference.addRepresentation(rep)
+            return difference
         }
     }
 
@@ -131,21 +147,5 @@
 
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
         return context
-    }
-
-    private func diff(_ old: NSImage, _ new: NSImage) -> NSImage {
-        let oldCiImage = unsafe CIImage(cgImage: old.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
-        let newCiImage = unsafe CIImage(cgImage: new.cgImage(forProposedRect: nil, context: nil, hints: nil)!)
-        let differenceFilter = CIFilter(name: "CIDifferenceBlendMode")!
-        differenceFilter.setValue(oldCiImage, forKey: kCIInputImageKey)
-        differenceFilter.setValue(newCiImage, forKey: kCIInputBackgroundImageKey)
-        let maxSize = CGSize(
-            width: max(old.size.width, new.size.width),
-            height: max(old.size.height, new.size.height)
-        )
-        let rep = NSCIImageRep(ciImage: differenceFilter.outputImage!)
-        let difference = NSImage(size: maxSize)
-        difference.addRepresentation(rep)
-        return difference
     }
 #endif
