@@ -22,7 +22,7 @@
             } else if let viewController = viewController as? UITabBarController {
                 self.frame.size.height -= self.safeArea.bottom
                 self.safeArea.bottom = 0
-                if viewController.selectedViewController is UINavigationController {
+                if unsafe viewController.selectedViewController is UINavigationController {
                     self.frame.size.height -= self.safeArea.top
                     self.safeArea.top = 0
                 }
