@@ -78,13 +78,20 @@ import Synchronization
                 }
                 let expected = expected?()
                 func recordSnapshot() {
+                    let labels = syntaxDescriptor.deprecatedTrailingClosureLabels
+                    let label = syntaxDescriptor.trailingClosureLabel
+                    let offset = syntaxDescriptor.trailingClosureOffset
                     inlineSnapshotState.withLock { [actual] in
                         $0[File(path: filePath), default: []].append(
                             InlineSnapshot(
                                 expected: expected,
                                 actual: actual,
                                 wasRecording: record == .all || record == .failed,
-                                syntaxDescriptor: syntaxDescriptor,
+                                syntaxDescriptor: InlineSnapshotSyntaxDescriptor(
+                                    deprecatedTrailingClosureLabels: labels,
+                                    trailingClosureLabel: label,
+                                    trailingClosureOffset: offset
+                                ),
                                 function: "\(function)",
                                 line: line,
                                 column: column
@@ -176,7 +183,7 @@ import Synchronization
     }
 #endif
 
-public struct InlineSnapshotSyntaxDescriptor: Hashable, Sendable {
+public struct InlineSnapshotSyntaxDescriptor: Hashable {
     public var deprecatedTrailingClosureLabels: [String]
 
     public var trailingClosureLabel: String
@@ -252,9 +259,9 @@ extension InlineSnapshotSyntaxDescriptor {
     }
 
     private func testSource(file: File) throws -> TestSource {
-        guard let testSource = testSourceCache.withLock({ $0[file] })
+        let filePath = "\(file.path)"
+        guard let testSource = testSourceCache.withLock({ $0[filePath] })
         else {
-            let filePath = "\(file.path)"
             let source = try String(contentsOfFile: filePath, encoding: .utf8)
             let sourceFile = Parser.parse(source: source)
             let sourceLocationConverter = SourceLocationConverter(fileName: filePath, tree: sourceFile)
@@ -263,14 +270,14 @@ extension InlineSnapshotSyntaxDescriptor {
                 sourceFile: sourceFile,
                 sourceLocationConverter: sourceLocationConverter
             )
-            testSourceCache.withLock { $0[file] = testSource }
+            testSourceCache.withLock { $0[filePath] = testSource }
             return testSource
         }
         return testSource
     }
 
     // SAFETY: parallel tests read and fill the cache synchronously, from any thread.
-    private let testSourceCache = Mutex<[File: TestSource]>([:])
+    private let testSourceCache = Mutex<[String: TestSource]>([:])
 
     private func writeInlineSnapshots() {
         inlineSnapshotState.withLock { inlineSnapshotState in

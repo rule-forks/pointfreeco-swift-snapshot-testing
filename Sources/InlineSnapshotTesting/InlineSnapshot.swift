@@ -1,7 +1,7 @@
 #if canImport(SwiftSyntax509)
     @_spi(Internals) import SnapshotTesting
 
-    @_spi(Internals) public struct InlineSnapshot: Hashable, Sendable {
+    @_spi(Internals) public struct InlineSnapshot: Hashable {
         public var expected: String?
         public var actual: String?
         public var wasRecording: Bool
