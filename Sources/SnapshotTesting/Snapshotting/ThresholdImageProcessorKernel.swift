@@ -13,7 +13,7 @@
                 if let scale, scale != 0.0 {
                     scale
                 } else {
-                    UIScreen.main.scale
+                    UIGraphicsImageRendererFormat.preferred().scale
                 }
             let toData: (UIImage) -> Data = { $0.pngData() ?? emptyImage().pngData() ?? Data() }
             return .diff(
@@ -105,25 +105,18 @@
         guard oldCgImage.width == newCgImage.width, oldCgImage.height == newCgImage.height else {
             return "Newly-taken snapshot@\(new.size) does not match reference@\(old.size)."
         }
-        let pixelCount = oldCgImage.width * oldCgImage.height
-        let byteCount = imageContextBytesPerPixel * pixelCount
-        var oldBytes = [UInt8](repeating: 0, count: byteCount)
-        guard let oldData = context(for: oldCgImage, data: &oldBytes)?.data else {
+        guard let oldBytes = bytes(of: oldCgImage) else {
             return "Reference image's data could not be loaded."
         }
-        if let newContext = context(for: newCgImage), let newData = newContext.data {
-            if memcmp(oldData, newData, byteCount) == 0 { return nil }
-        }
-        var newerBytes = [UInt8](repeating: 0, count: byteCount)
+        if oldBytes == bytes(of: newCgImage) { return nil }
         guard
             let pngData = new.pngData(),
             let newerCgImage = UIImage(data: pngData)?.cgImage,
-            let newerContext = context(for: newerCgImage, data: &newerBytes),
-            let newerData = newerContext.data
+            let newerBytes = bytes(of: newerCgImage)
         else {
             return "Newly-taken snapshot's data could not be loaded."
         }
-        if memcmp(oldData, newerData, byteCount) == 0 { return nil }
+        if oldBytes == newerBytes { return nil }
         if precision >= 1, perceptualPrecision >= 1 {
             return "Newly-taken snapshot does not match reference."
         }
@@ -135,15 +128,9 @@
                 perceptualPrecision: perceptualPrecision
             )
         } else {
+            let byteCount = oldBytes.count
             let byteCountThreshold = Int((1 - precision) * Float(byteCount))
-            var differentByteCount = 0
-            var index = 0
-            while index < byteCount {
-                defer { index += 1 }
-                if oldBytes[index] != newerBytes[index] {
-                    differentByteCount += 1
-                }
-            }
+            let differentByteCount = zip(oldBytes, newerBytes).count { $0 != $1 }
             if differentByteCount > byteCountThreshold {
                 let actualPrecision = 1 - Float(differentByteCount) / Float(byteCount)
                 return "Actual image precision \(actualPrecision) is less than required \(precision)"
@@ -152,23 +139,28 @@
         return nil
     }
 
-    private func context(for cgImage: CGImage, data: UnsafeMutableRawPointer? = nil) -> CGContext? {
-        let bytesPerRow = cgImage.width * imageContextBytesPerPixel
-        guard
-            let colorSpace = imageContextColorSpace,
-            let context = CGContext(
-                data: data,
-                width: cgImage.width,
-                height: cgImage.height,
-                bitsPerComponent: imageContextBitsPerComponent,
-                bytesPerRow: bytesPerRow,
-                space: colorSpace,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            )
-        else { return nil }
-
-        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height))
-        return context
+    private func bytes(of cgImage: CGImage) -> [UInt8]? {
+        guard let colorSpace = imageContextColorSpace else { return nil }
+        let width = cgImage.width
+        let height = cgImage.height
+        let bytesPerRow = width * imageContextBytesPerPixel
+        var bytes = [UInt8](repeating: 0, count: bytesPerRow * height)
+        let drawn = bytes.withUnsafeMutableBytes { buffer in
+            guard
+                let context = unsafe CGContext(
+                    data: buffer.baseAddress,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: imageContextBitsPerComponent,
+                    bytesPerRow: bytesPerRow,
+                    space: colorSpace,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? bytes : nil
     }
 
     private func diff(_ old: UIImage, _ new: UIImage) -> UIImage {
@@ -180,14 +172,14 @@
         let width = max(old.size.width, new.size.width)
         let height = max(old.size.height, new.size.height)
         let scale = max(old.scale, new.scale)
-        UIGraphicsBeginImageContextWithOptions(CGSize(width: width, height: height), true, scale)
-        new.draw(at: .zero)
-        old.draw(at: .zero, blendMode: .difference, alpha: 1)
-        guard let differenceImage = UIGraphicsGetImageFromCurrentImageContext() else {
-            preconditionFailure("No image in the current graphics context.")
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = true
+        format.scale = scale
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format).image { _ in
+            new.draw(at: .zero)
+            old.draw(at: .zero, blendMode: .difference, alpha: 1)
         }
-        UIGraphicsEndImageContext()
-        return differenceImage
     }
 
     private func normalizedComponentDiff(_ old: UIImage, _ new: UIImage) -> UIImage? {
@@ -203,7 +195,7 @@
         }
 
         guard let outputColorSpace = CGColorSpace(name: CGColorSpace.linearGray),
-            let outputFormat = vImage_CGImageFormat(
+            let outputFormat = unsafe vImage_CGImageFormat(
                 bitsPerComponent: imageContextBitsPerComponent,
                 bitsPerPixel: imageContextBitsPerComponent,
                 colorSpace: outputColorSpace,
@@ -218,9 +210,9 @@
         let pixelCount = width * height
         let scale = old.scale
 
-        guard let oldBytes = unsafe CFDataGetBytePtr(oldData), let newBytes = unsafe CFDataGetBytePtr(newData) else {
-            return nil
-        }
+        let oldBytes = [UInt8](oldData as Data)
+        let newBytes = [UInt8](newData as Data)
+        guard min(oldBytes.count, newBytes.count) >= pixelCount * imageContextBytesPerPixel else { return nil }
         var diffBytes = [UInt8](repeating: 0, count: pixelCount)
 
         var index = 0
@@ -248,7 +240,7 @@
         }
 
         let outputCgImage: CGImage? = diffBytes.withUnsafeMutableBytes { diffPtr in
-            var diffBuffer = vImage_Buffer(
+            var diffBuffer = unsafe vImage_Buffer(
                 data: diffPtr.baseAddress,
                 height: vImagePixelCount(height),
                 width: vImagePixelCount(width),
@@ -256,22 +248,22 @@
             )
 
             do {
-                var normalizedBuffer = try vImage_Buffer(
+                var normalizedBuffer = try unsafe vImage_Buffer(
                     width: width,
                     height: height,
                     bitsPerPixel: UInt32(imageContextBitsPerComponent)
                 )
-                defer { normalizedBuffer.free() }
+                defer { unsafe normalizedBuffer.free() }
 
-                let error = vImageContrastStretch_Planar8(
+                let error = unsafe vImageContrastStretch_Planar8(
                     &diffBuffer,
                     &normalizedBuffer,
                     vImage_Flags(kvImageNoFlags)
                 )
 
-                let buffer = error == kvImageNoError ? normalizedBuffer : diffBuffer
+                let buffer = unsafe error == kvImageNoError ? normalizedBuffer : diffBuffer
 
-                return try buffer.createCGImage(format: outputFormat)
+                return try unsafe buffer.createCGImage(format: outputFormat)
             } catch {
                 return nil
             }

@@ -25,12 +25,19 @@ let package = Package(
             name: "SnapshotTesting AppKit"
         ),
         .target(
+            name: "SnapshotTesting UIKit"
+        ),
+        .target(
             name: "SnapshotTesting WebKit"
         ),
         .target(
             name: "SnapshotTesting",
             dependencies: [
                 .target(name: "SnapshotTesting AppKit", condition: .when(platforms: [.macOS])),
+                .target(
+                    name: "SnapshotTesting UIKit",
+                    condition: .when(platforms: [.macCatalyst, .iOS, .tvOS])
+                ),
                 .target(
                     name: "SnapshotTesting WebKit",
                     condition: .when(platforms: [.macOS, .macCatalyst, .iOS])
@@ -88,4 +95,10 @@ for target in package.targets where ![.system, .binary, .plugin, .macro, .test].
             .enableExperimentalFeature("Lifetimes"),
             .treatAllWarnings(as: .error),
         ]
+}
+
+// rule-codes/toolchain-issues#136: UIKit deprecates a window without a scene and merging whole trait collections, and
+// its replacements do not do the same. This target holds only those calls; this block goes when the issue closes.
+for target in package.targets where target.name == "SnapshotTesting UIKit" {
+    target.swiftSettings = (target.swiftSettings ?? []) + [.treatWarning("DeprecatedDeclaration", as: .warning)]
 }

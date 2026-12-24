@@ -5,7 +5,7 @@ internal import Synchronization
 public import XCTest
 
 #if canImport(UIKit)
-    public import UIKit
+    import UIKit
 #elseif canImport(AppKit)
     import SnapshotTesting_AppKit
 #endif
