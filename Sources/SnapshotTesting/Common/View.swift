@@ -512,24 +512,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -538,24 +542,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -564,24 +572,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .regular
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .regular),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -590,24 +602,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -624,16 +640,20 @@
                     ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .regular
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .regular),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -642,24 +662,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .regular
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .regular),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -668,24 +692,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -694,46 +722,54 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .regular
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .regular),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
                 public static func iPhone13(_ orientation: ViewImageConfig.Orientation) -> UITraitCollection {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -742,24 +778,28 @@
                 )
                     -> UITraitCollection
                 {
-                    let base = UITraitCollection { traits in
-                        traits.forceTouchCapability = .available
-                        traits.layoutDirection = .leftToRight
-                        traits.preferredContentSizeCategory = .medium
-                        traits.userInterfaceIdiom = .phone
-                    }
+                    let base: [UITraitCollection] = [
+                        .init(forceTouchCapability: .available),
+                        .init(layoutDirection: .leftToRight),
+                        .init(preferredContentSizeCategory: .medium),
+                        .init(userInterfaceIdiom: .phone),
+                    ]
                     switch orientation {
                     case .landscape:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .regular
-                            traits.verticalSizeClass = .compact
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .regular),
+                                .init(verticalSizeClass: .compact),
+                            ]
+                        )
 
                     case .portrait:
-                        return base.modifyingTraits { traits in
-                            traits.horizontalSizeClass = .compact
-                            traits.verticalSizeClass = .regular
-                        }
+                        return merge(
+                            base + [
+                                .init(horizontalSizeClass: .compact),
+                                .init(verticalSizeClass: .regular),
+                            ]
+                        )
                     }
                 }
 
@@ -776,17 +816,17 @@
                 public static let iPadPro12_9 = iPad
                 public static let iPadPro12_9_Compact_SplitView = iPadCompactSplitView
 
-                private static let iPad = UITraitCollection { traits in
-                    traits.horizontalSizeClass = .regular
-                    traits.verticalSizeClass = .regular
-                    traits.userInterfaceIdiom = .pad
-                }
+                private static let iPad = merge([
+                    .init(horizontalSizeClass: .regular),
+                    .init(verticalSizeClass: .regular),
+                    .init(userInterfaceIdiom: .pad),
+                ])
 
-                private static let iPadCompactSplitView = UITraitCollection { traits in
-                    traits.horizontalSizeClass = .compact
-                    traits.verticalSizeClass = .regular
-                    traits.userInterfaceIdiom = .pad
-                }
+                private static let iPadCompactSplitView = merge([
+                    .init(horizontalSizeClass: .compact),
+                    .init(verticalSizeClass: .regular),
+                    .init(userInterfaceIdiom: .pad),
+                ])
             #elseif os(tvOS)
             #endif
         }
