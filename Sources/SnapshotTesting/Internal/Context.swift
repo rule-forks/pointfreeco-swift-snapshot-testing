@@ -235,8 +235,7 @@ public func _verifyInlineSnapshot<Value>(
         }
 
         if recording || trimmedReference.isEmpty {
-            let fileName = "\(filePath)"
-            let sourceCodeFilePath = URL(fileURLWithPath: fileName, isDirectory: false)
+            let sourceCodeFilePath = URL(fileURLWithPath: "\(filePath)", isDirectory: false)
             let sourceCode = try String(contentsOf: sourceCodeFilePath)
             var newRecordings = recordings.withLock { $0 }
 
@@ -245,7 +244,7 @@ public func _verifyInlineSnapshot<Value>(
                 Context(
                     sourceCode: sourceCode,
                     diffable: diffable,
-                    fileName: fileName,
+                    file: sourceCodeFilePath,
                     lineIndex: Int(line)
                 )
             ).sourceCode
@@ -292,14 +291,12 @@ public func _verifyInlineSnapshot<Value>(
     }
 }
 
-private typealias Recordings = [String: [FileRecording]]
+private typealias Recordings = [URL: [FileRecording]]
 
 private struct Context {
     let sourceCode: String
     let diffable: String
-    // swift-linter:disable:next raw concept
-    // REASON: `#filePath`'s text, the key of the recordings in Point-Free's deprecated inline snapshot writer.
-    let fileName: String
+    let file: URL
     let lineIndex: Int
 }
 
@@ -313,7 +310,7 @@ private func writeInlineSnapshot(
     var sourceCodeLines = context.sourceCode
         .split(separator: "\n", omittingEmptySubsequences: false)
 
-    let otherRecordings = recordings[context.fileName, default: []]
+    let otherRecordings = recordings[context.file, default: []]
     let otherRecordingsAboveThisLine = otherRecordings.filter { $0.line < context.lineIndex }
     let offsetStartIndex = otherRecordingsAboveThisLine.reduce(context.lineIndex) {
         $0 + $1.difference
@@ -379,7 +376,7 @@ private func writeInlineSnapshot(
             with: newDiffableLines
         )
 
-        recordings[context.fileName, default: []].append(fileRecording)
+        recordings[context.file, default: []].append(fileRecording)
         return context.setSourceCode(sourceCodeLines.joined(separator: "\n"))
     }
 
@@ -551,7 +548,7 @@ extension Context {
         return Context(
             sourceCode: newSourceCode,
             diffable: diffable,
-            fileName: fileName,
+            file: file,
             lineIndex: lineIndex
         )
     }
