@@ -43,10 +43,6 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 No rule.codes package depends on this one.
 
-## What differs from swift-snapshot-testing
-
-- different `InlineSnapshotTesting.NSObject` on Linux: `snapshotDescription` is `public` where Point-Free's is `open`. Without Objective-C a property declared in an extension cannot be overridden, and the compiler refuses `open` there.
-
 ## License
 
 This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, documentation and the code marked above as Point-Free's are Point-Free's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the upstream keeps its header.
