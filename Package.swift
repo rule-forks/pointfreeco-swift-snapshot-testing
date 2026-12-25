@@ -19,6 +19,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-forks/pointfreeco-swift-custom-dump", branch: "main"),
         .package(url: "https://github.com/swiftlang/swift-syntax", "509.0.0"..<"605.0.0"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
@@ -33,6 +34,7 @@ let package = Package(
         .target(
             name: "SnapshotTesting",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .target(name: "SnapshotTesting AppKit", condition: .when(platforms: [.macOS])),
                 .target(
                     name: "SnapshotTesting UIKit",

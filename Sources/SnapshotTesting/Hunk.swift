@@ -1,17 +1,12 @@
-struct Hunk {
-    let fstIdx: Int
-    let fstLen: Int
-    let sndIdx: Int
-    let sndLen: Int
-    let lines: [String]
+internal import Product_Macro
 
-    init(fstIdx: Int = 0, fstLen: Int = 0, sndIdx: Int = 0, sndLen: Int = 0, lines: [String] = []) {
-        self.fstIdx = fstIdx
-        self.fstLen = fstLen
-        self.sndIdx = sndIdx
-        self.sndLen = sndLen
-        self.lines = lines
-    }
+@Memberwise
+struct Hunk {
+    @Default(0) let fstIdx: Int
+    @Default(0) let fstLen: Int
+    @Default(0) let sndIdx: Int
+    @Default(0) let sndLen: Int
+    @Default([]) let lines: [String]
 
     init(idx: Int = 0, len: Int = 0, lines: [String] = []) {
         self.init(fstIdx: idx, fstLen: len, sndIdx: idx, sndLen: len, lines: lines)
